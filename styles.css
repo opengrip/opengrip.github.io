@@ -3237,3 +3237,32 @@ section[id],div[id]{scroll-margin-top:132px}
  #dev-notes .stage-tab{font-size:13px;padding:10px 9px}
  .guide-history .era-row{padding-inline:6px}
 }
+
+
+#vice-grip .vg-cinema-content .case-go{display:inline-flex;align-items:center;gap:14px;font:700 15px var(--font-display);color:#170e28;background:#e6d2ff;border-radius:11px;padding:14px 19px;margin-top:22px;text-decoration:none}
+#vice-grip .case-go:hover{background:white}
+.casebook>p,.casebook .case-more p{font:500 16px/1.65 var(--font-sans);max-width:79ch;color:#d9d5e6;margin:8px 0 18px}
+.casebook a{color:#85edd2;text-decoration:underline;text-underline-offset:4px;font-weight:600}
+.casebook .case-limit{font-size:13px;color:#b9b1c8}
+.byte-demo{display:grid;grid-template-columns:1fr minmax(350px,1fr);gap:18px 34px;padding:26px;background:linear-gradient(135deg,#241934,#121322);border:1px solid #d4a1fb26;border-radius:16px;--out:#ffc18f}
+.byte-demo[data-mode=four]{--out:#82f2d6}
+.byte-demo .trace-tag{font:600 12px var(--font-mono);color:#cea7ff}
+.byte-demo h4{font:700 clamp(21px,2.2vw,29px) var(--font-display);margin:12px 0;color:white}
+.byte-demo p{font-size:15px;line-height:1.6;color:#cfcada;margin:0 0 15px}
+.repair-choice{display:flex;gap:8px;flex-wrap:wrap}
+.repair-choice button{cursor:pointer;padding:11px 14px;border:1px solid #ffffff30;color:white;background:#171122;border-radius:10px;font:700 14px var(--font-sans)}
+.repair-choice button[aria-pressed=true]{color:#130f1b;background:var(--out)}
+.byteRows>div{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 0;font-size:14px}
+.byteRows>div:nth-child(4){border-top:1px solid #ffffff28;margin-top:5px;padding-top:10px}
+.byteRows small{font-size:12px;color:#bcb2d0}
+.byteRows code{display:flex;gap:5px}
+.byteRows i{padding:8px 12px;border-radius:6px;background:#0a0813;color:#d9d4ec;font:600 15px var(--font-mono)}
+.byteRows .updated{background:var(--out);color:#100d1b}
+.byteVerdict{grid-column:1/-1;padding:16px;display:flex;align-items:center;gap:20px;border-radius:10px;background:#08071599;line-height:1.55}
+.byteVerdict strong{font:700 31px var(--font-mono);color:var(--out);white-space:nowrap}
+.casebook summary{padding:14px 0;font-weight:700;cursor:pointer}
+#ray-examples>details{border-top:1px solid #ffffff21}
+#ray-examples>details[open]>summary,.case-more summary{color:#87e8d0}
+#ray-examples code{font:600 13px var(--font-mono);overflow-wrap:anywhere;color:#dcb9ff}
+#ray-examples{margin:20px 0}
+@media(max-width:850px){.byte-demo{grid-template-columns:minmax(0,1fr);padding:16px;gap:14px}.byteRows i{font-size:13px;padding:6px 7px}.byteRows>div{font-size:13px}.byteVerdict{align-items:start;flex-direction:column;gap:6px;font-size:14px}.repair-choice button{font-size:13px;padding:9px}.byte-demo .trace-tag{font-size:10px}.byteRows code{gap:3px}.casebook .case-go{justify-self:start}}
