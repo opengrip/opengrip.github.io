@@ -16,8 +16,6 @@
   let ladderQuery = '';
   let showAllLadder = false;
 
-  let activeF100Tab = 'roster';
-  let founderQuery = '';
 
   let activeArchiveTab = 'notes';
   let dnTopic = 'all';
@@ -725,7 +723,6 @@
     const q = ladderQuery.trim().toLowerCase();
     const filtered = players.filter((p) => {
       if (activeTierFilter === 'top10' && !p.top10_badge) return false;
-      if (activeTierFilter === 'founders' && !(p.founder_rank > 0)) return false;
       if (['BRZ','SILV','GOLD','PLAT','DIA','MAST','GM','CHAMP','UNR'].includes(activeTierFilter) && p.tier !== activeTierFilter) return false;
       if (q && !p.name.toLowerCase().includes(q) && !String(p.division).toLowerCase().includes(q)) return false;
       return true;
@@ -753,7 +750,6 @@
                 <div>
                   <span class="player-name">${esc(p.name)}</span>
                   <span class="player-tags">
-                    ${p.founder_rank > 0 ? `<span class="mini-tag founder">F#${p.founder_rank}</span>` : ''}
                     ${p.top10_badge ? `<span class="mini-tag top10">TOP 10</span>` : ''}
                   </span>
                 </div>
@@ -805,7 +801,6 @@
     if (bdg) {
       bdg.innerHTML = `
         <span class="div-pill ${esc(p.tier)}">${p.qualified?'Rank #'+p.rank+' · ':''}${esc(p.division)}</span>
-        ${p.founder_rank > 0 ? `<span class="mini-tag founder">FOUNDER #${p.founder_rank}</span>` : ''}
         ${p.top10_badge ? `<span class="mini-tag top10">TOP 10</span>` : ''}
       `;
     }
@@ -857,7 +852,7 @@
   }
 
   /* ========================================================================
-     4. FOUNDING 100 MONUMENT, WAITLIST & TOP SUPPORTERS
+     4. COMMUNITY TOTALS
      ======================================================================== */
   function renderFounding100(sc, goals) {
     if (!sc) return;
@@ -869,63 +864,8 @@
     if (waitEl) waitEl.textContent = String(sc.waitlist_count ?? 0);
     if (pfpEl && goals) pfpEl.textContent = `${goals.subscribers} / ${goals.sub_goal}`;
 
-    const q = founderQuery.trim().toLowerCase();
-    const fGrid = document.getElementById('founders-grid');
-    if (fGrid) {
-      const list = (sc.founders || []).filter((f) => !q || String(f.username || '').toLowerCase().includes(q) || String(f.rank).includes(q));
-      if (!list.length) {
-        fGrid.innerHTML = `<div style="grid-column:1/-1;color:var(--ink-muted);padding:18px">No Founding member matched "${esc(founderQuery)}".</div>`;
-      } else {
-        fGrid.innerHTML = list.map((f) => `
-          <div class="founder-tile ${f.rank <= 10 ? 'elite' : ''}">
-            <span class="founder-rank">#${String(f.rank).padStart(3, '0')}</span>
-            ${avatarHtml(f)}
-            <span class="founder-name">${esc(f.username)}</span>
-          </div>
-        `).join('');
-      }
-    }
-
-    const wGrid = document.getElementById('waitlist-grid');
-    if (wGrid) {
-      const wList = sc.waitlist_preview || [];
-      if (!wList.length) {
-        wGrid.innerHTML = `<div style="grid-column:1/-1;color:var(--ink-muted)">Waitlist queue is open for new subscribers.</div>`;
-      } else {
-        wGrid.innerHTML = wList.map((w) => `
-          <div class="founder-tile ${w.returning_founder ? 'elite' : ''}">
-            <span class="founder-rank">#${w.spot}</span>
-            <span class="founder-name">${esc(w.username)}</span>
-            ${w.returning_founder ? `<span class="mini-tag founder">PRIORITY</span>` : ''}
-          </div>
-        `).join('');
-      }
-    }
-
-    const gList = document.getElementById('top-gifters-list');
-    if (gList) {
-      gList.innerHTML = (sc.top_gifters || []).map((g, i) => `
-        <li>
-          <span><strong class="tabular" style="color:var(--gold);margin-right:10px">#${i + 1}</strong>${esc(g.username)}</span>
-          <span class="tabular" style="color:var(--ink-soft)">${g.gifts} Gifted</span>
-        </li>
-      `).join('');
-    }
-
-    const rList = document.getElementById('top-ranters-list');
-    if (rList) {
-      rList.innerHTML = (sc.top_ranters || []).map((r, i) => `
-        <li>
-          <span><strong class="tabular" style="color:var(--gold);margin-right:10px">#${i + 1}</strong>${esc(r.username)}</span>
-          <span class="tabular" style="color:var(--emerald)">Supporter</span>
-        </li>
-      `).join('');
-    }
   }
 
-  /* ========================================================================
-     5. FULL SELF-HOSTED ENGINEERING ARCHIVE DRAWER (66 DEV NOTES, ZERO RENTRY)
-     ======================================================================== */
   const libraryRoutes = {notes:'dev-notes',eras:'history',arch:'architecture',credits:'credits',reference:'reference'};
   function showProjectRoute() {
     const key = Object.keys(libraryRoutes).find(k => '#' + libraryRoutes[k] === location.hash);
@@ -1039,32 +979,6 @@
       `).join('');
     }
 
-  }
-
-  // The team roster is editorial content and independent of the live feed.
-  async function renderTeam() {
-    const cGrid = document.getElementById('contrib-grid');
-    if (!cGrid) return;
-    let contributors;
-    try {
-      const res = await fetch('/data/team.json', {cache:'no-store'});
-      if (!res.ok) throw new Error('Team unavailable');
-      contributors = await res.json();
-    } catch {
-      cGrid.textContent = 'Team list unavailable. Please refresh to try again.';
-      return;
-    }
-    if (cGrid && Array.isArray(contributors)) {
-      cGrid.innerHTML = contributors.map((c) => `
-        <div class="contrib-card">
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
-            <strong style="font-family:var(--font-display);color:var(--cyan)">${esc(c.handle)}</strong>
-            <span class="mini-tag top10">${esc(c.role)}</span>
-          </div>
-          <p style="margin:0;font-size:0.86rem;color:var(--ink-soft)">${esc(c.work)}</p>
-        </div>
-      `).join('');
-    }
   }
 
   const noteCopy = new Map([
@@ -1186,7 +1100,7 @@
   ]
  ],
  [
-  "Integrated FrostIce 64/64 Strict Native DXR 1.1 RT (Hybrid Path B), Bindless VB/IB & +35% 1% Low Boost",
+  "Integrated 64/64 Strict Native DXR 1.1 RT (Hybrid Path B), Bindless VB/IB & +35% 1% Low Boost",
   [
    "rt",
    "Ray tracing reads geometry directly",
@@ -1908,28 +1822,6 @@
     }
 
     // Founding 100 tabs & search
-    document.querySelectorAll('[data-f100-tab]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        activeF100Tab = btn.getAttribute('data-f100-tab') || 'roster';
-        document.querySelectorAll('[data-f100-tab]').forEach((b) => {
-          const on = b === btn;
-          b.classList.toggle('active', on);
-          b.setAttribute('aria-selected', on ? 'true' : 'false');
-        });
-        ['roster', 'waitlist', 'supporters'].forEach((k) => {
-          const p = document.getElementById(`f100-pane-${k}`);
-          if (p) p.hidden = k !== activeF100Tab;
-        });
-      });
-    });
-    const fSearch = document.getElementById('founder-search');
-    if (fSearch) {
-      fSearch.addEventListener('input', () => {
-        founderQuery = fSearch.value;
-        if (STATE) renderFounding100(STATE.sub_club, STATE.goals);
-      });
-    }
-
     // Engineering Archive Drawer triggers & tabs
     ['closing-archive-btn', 'footer-archive-btn'].forEach((id) => {
       const el = document.getElementById(id);
@@ -2125,7 +2017,6 @@
     initReels();renderArenaView('gp');
     bindEvents();
     initMaxPlayer();
-    renderTeam();
     initMotionChoreography();
     const lab=document.querySelector('.skin-lab');
     lab.addEventListener('toggle',()=>{

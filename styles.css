@@ -3044,3 +3044,7 @@ section[id],div[id]{scroll-margin-top:132px}
 
 .reel-stage {scroll-margin-top:125px}
 @media(max-width:760px){.film-aside{gap:9px;padding:16px}.film-aside p{font-size:14px}.reel-stage .arena-tab{font-size:13px;min-height:39px}}
+
+.community-copy{color:var(--ink-soft);max-width:72ch;font-size:16px;line-height:1.7;margin:18px 0}
+.community-mark{display:grid;place-items:center}.community-mark img{width:min(65%,235px);border-radius:20%;filter:drop-shadow(0 14px 45px #ac6df839)}
+@media(max-width:850px){.community-mark{display:none}}
