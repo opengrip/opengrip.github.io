@@ -3038,12 +3038,8 @@ section[id],div[id]{scroll-margin-top:132px}
 .skin-lab summary{cursor:pointer;padding:16px 20px;color:#ddd5ee;font:600 15px var(--font-sans)}
 .skin-lab .forge-panel{border:0;box-shadow:none}
 .skin-lab .forge-canvas-wrap{height:310px;flex:none;min-height:0}
-.brand-print{position:relative;display:flex;flex-direction:column;isolation:isolate;aspect-ratio:4/5;justify-content:space-between;border-radius:19px;padding:8%;overflow:hidden;box-shadow:0 22px 52px #09021499,inset 0 0 0 1px #ffffff45;background:linear-gradient(150deg,#6521a64f,#100721bd 56%,#220e3f),url('/assets/editorial/vice_grip_hero.jpg') center/cover}
-.brand-print img{width:74%;align-self:center;filter:drop-shadow(0 0 22px #b345fa55)}
-.brand-print span{font:700 clamp(11px,1vw,15px) var(--font-mono);letter-spacing:.14em;color:#fff}
-.brand-print strong{font:700 clamp(23px,2.6vw,38px)/1 var(--font-display);letter-spacing:-.055em;color:#fff}
 @media(max-width:995px){.film-grid{grid-template-columns:1fr}.film-aside{gap:12px}.reel-stage .arena-tab small{display:none}}
-@media(max-width:760px){.brand-print{display:none}.reel-stage .arena-tabs{grid-template-columns:repeat(2,1fr)}.reel-stage .arena-tab{min-height:42px;font-size:14px}.film-bar{font-size:10px;padding:12px}#game-cuts{padding:0 12px 14px;gap:5px}#game-cuts button{padding:9px;font-size:12px}.skin-lab .forge-hint{display:none}}
+@media(max-width:760px){.reel-stage .arena-tabs{grid-template-columns:repeat(2,1fr)}.reel-stage .arena-tab{min-height:42px;font-size:14px}.film-bar{font-size:10px;padding:12px}#game-cuts{padding:0 12px 14px;gap:5px}#game-cuts button{padding:9px;font-size:12px}.skin-lab .forge-hint{display:none}}
 
 
 .reel-stage {scroll-margin-top:125px}
