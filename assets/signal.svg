@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 460">
+<defs>
+<linearGradient id="glass" x2=".3" y2="1"><stop stop-color="#ffe6ff"/><stop offset=".11" stop-color="#ee80ff"/><stop offset=".31" stop-color="#9222f2"/><stop offset=".44" stop-color="#ffadff"/><stop offset=".48" stop-color="#c73ffc"/><stop offset=".74" stop-color="#4a0ca3"/><stop offset=".96" stop-color="#c995ff"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<linearGradient id="dark" x2=".86" y2=".6"><stop stop-color="#540869"/><stop offset=".3" stop-color="#10052b"/><stop offset=".65" stop-color="#310562"/><stop offset="1" stop-color="#050215"/></linearGradient>
+<linearGradient id="edge"><stop stop-color="#ac40fa"/><stop offset=".25" stop-color="#fff"/><stop offset=".55" stop-color="#ef68fc"/><stop offset=".9" stop-color="#9745ff"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<filter id="bloom" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="10"/></filter>
+<path id="body" d="M230 57 338 117 372 83 372 265 230 407 88 265 88 83 122 117Z"/>
+<path id="chev" d="M88 83 230 225 372 83 372 179 230 321 88 179Z M88 217 230 359 372 217 372 265 230 407 88 265Z M126 117 230 57 334 117 311 140 230 94 149 140Z" />
+<path id="shine" d="M88 83 230 225 372 83M88 217 230 359 372 217M126 117 230 57 334 117M88 265 230 407 372 265"/>
+</defs>
+<g transform="translate(0 -5)">
+<use href="#body" stroke="#ca16fd" stroke-width="18" filter="url(#bloom)" fill="#510895"/>
+<use href="#body" transform="translate(0 11)" fill="#190428" stroke="#b043ff" stroke-width="2"/>
+<use href="#body" fill="url(#dark)" stroke="#de66ff" stroke-width="2"/>
+<use href="#chev" fill="url(#glass)" stroke="url(#edge)" stroke-width="2"/>
+<path d="M99 111 230 242 361 111 361 174 230 305 99 174Z M99 238 230 369 361 238 361 261 230 392 99 261Z" fill="url(#dark)" stroke="#fcafff"/>
+<path d="M99 111 230 242V305L99 174Z M99 238 230 369V392L99 261Z" fill="#ae22fc" opacity=".24"/>
+<path d="M103 163 230 290 357 163M99 258 230 389 361 258M135 118 230 64 325 118" stroke="#da43ff" stroke-width="7" fill="none" filter="url(#bloom)"/>
+<use href="#shine" stroke="url(#edge)" stroke-width="3" fill="none"/>
+<path d="M103 163 230 290 357 163M99 258 230 389 361 258M135 118 230 64 325 118" stroke="#e97aff" stroke-width="2" fill="none"/>
+</g></svg>
