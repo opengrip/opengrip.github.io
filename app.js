@@ -27,27 +27,27 @@
 
   const ARENAS = {
     gp: {
-      title:'Grand Prix', tag:'FIVE-SECTOR RACE', img:'/assets/arenas/grand_prix.jpg',
+      title:'Grand Prix', tag:'ONE CONTINUOUS COURSE', img:'/assets/arenas/grand_prix.jpg',
       alt:'The final descent through the Eclipse Void',
-      desc:'Track profiles and shortcuts change each race. Teal pads accelerate and gold springs launch. Use !boost once. Racers in 11th or lower can zap the leader.',
+      desc:'Dive into the whirlpool, take the loop and dodge the swinging traps. Watch the cell camera near the finish. One prisoner gets a portal back into the pack.',
       cmds:['!play','!boost','!zap'],rule:'One boost per race',
     },
     lava: {
       title:'Collapse Royale', tag:'LAST MARBLE STANDING', img:'/assets/arenas/lava_royale.jpg',
       alt:'A crater surrounded by molten lava',
-      desc:'Five arenas, one survivor. Avoid volcanic lava pools, break free of the ice, dodge reactor surges and steer clear of Sky Foundry’s giant fan. A rescue can save you once before 78 seconds.',
-      cmds:['!play','!landslide','!bomb','!ice'],rule:'One hazard per viewer',
+      desc:'The arena falls away under the field. Tornadoes launch marbles, ice steals traction and the reactor leaves radioactive ground. Stay on the last safe piece to win.',
+      cmds:['!play','!landslide','!gust','!ice','!plume'],rule:'One hazard per viewer. Commands depend on the map.',
     },
     abyss: {
       title:'Abyssal Rift', tag:'DEEP-SEA SURVIVAL', img:'/assets/arenas/abyssal_rift.jpg',
       alt:'The submerged ruins of the Abyssal Rift',
-      desc:'Currents pull swimmers and food into spirals. Ride the manta wake and grow 18% heavier to swallow a rival. Use !manta to send a giant after the leader, or choose a mine or feast.',
+      desc:'Hunters stalk small rivals. Foragers chain orbs, Surfers ride manta wakes and Junglers dive through the rim to ambush prey. Grow big enough to swallow the competition.',
       cmds:['!play','!manta','!mine','!feast'],rule:'One move per viewer per match',
     },
     tide: {
       title:'Midnight Tide', tag:'THE GETAWAY', img:'/assets/arenas/midnight_tide.jpg',
       alt:'The neon waterfront at twilight',
-      desc:'Six crew roles share one getaway. Collect cash, dodge traffic and avoid the police. Use !rush to smash through barricades or !smoke to slow pursuit. The last marble free wins.',
+      desc:'Grab cash in the bank and lose the police in the city. The survivors split between the bridge and speedboats. Only the last marble free reaches the safe house.',
       cmds:['!play','!rush','!smoke'],rule:'One move in the first 15 seconds of each wanted level',
     },
   };
@@ -163,7 +163,7 @@
       });
     }
 
-    // Sticky Scrollytelling 3-Act Observer for GTA: Vice Grip
+    // Sticky Scrollytelling 3-Act Observer for Vice Grip
     const vgSteps = Array.from(document.querySelectorAll('.story-step[data-vg-step]'));
     if (vgSteps.length && 'IntersectionObserver' in window) {
       const vgObs = new IntersectionObserver((entries) => {
@@ -213,7 +213,7 @@
   }
 
   /* ========================================================================
-     2. GTA: VICE GRIP — STICKY STAGE, ROADMAP, DXR 1.1 & FPS CHART
+     2. VICE GRIP — STICKY STAGE, ROADMAP, DXR 1.1 & FPS CHART
      ======================================================================== */
   function setViceGripStep(idx) {
     activeVgStep = Math.max(0, Math.min(2, Number(idx || 0)));
@@ -423,7 +423,12 @@
     resize();
     window.addEventListener('resize', resize);
 
+    const lab=canvas.closest('details');
+    let scheduled=false;
+    lab.resume=()=>{if(!scheduled)drawFrame()};
     function drawFrame() {
+      scheduled=false;
+      if(!lab.open)return;
       ctx.clearRect(0, 0, W, H);
 
       const speedMul = 1 + forgeTrigger.boost * 2.6;
@@ -578,11 +583,95 @@
       ctx.lineWidth = 1.6;
       ctx.stroke();
 
-      if (!REDUCED_MOTION) requestAnimationFrame(drawFrame);
+      if (!REDUCED_MOTION) {scheduled=true;requestAnimationFrame(drawFrame);}
     }
 
     drawFrame();
   }
+
+  const reelCuts = {
+    gp:[[0,'Tunnel run'],[6,'The whirlpool'],[13,'Vertical loop'],[19,'Prison break'],[26,'Final gate']],
+    lava:[[0,'Tornadoes'],[4,'The fan'],[8,'Frost'],[12,'Eruption'],[16,'Reactor'],[20,'Deep water']],
+    abyss:[[0,'Orb chain'],[4,'Void dive'],[7,'Manta wake'],[15,'The hunt'],[18,'Closing circle']],
+    tide:[[0,'Bank heist'],[4,'City pursuit'],[9,'The split'],[15,'Offshore'],[20,'Safe house']]
+  };
+  let arenaReel;
+  function initReels(){
+    const video=document.querySelector('#game-film'), rail=document.querySelector('#game-cuts');
+    let current='', cuts=[], visible=false, paused=REDUCED_MOTION, switching=false;
+    const stamp=t=>'0:'+String(t).padStart(2,'0');
+    let pendingTime=null,request=null,objectURL=null;
+    function start(){
+      if(!video.hasAttribute('src')){
+        if(request)return;
+        const url='/assets/reels/'+current+'.mp4';
+        // A static server can ignore byte ranges. A local media blob keeps
+        // chapter seeks available regardless of the host's range support.
+        const task=request=new AbortController();
+        fetch(url,{signal:task.signal}).then(res=>{
+          if(!res.ok)throw Error('Missing clip');
+          return res.blob();
+        }).then(blob=>{
+          if(request!==task)return;
+          request=null;
+          objectURL=URL.createObjectURL(blob);
+          video.src=objectURL;
+          start();
+        }).catch(()=>{
+          if(request!==task)return;
+          request=null;video.src=url;start();
+        });
+        return;
+      }
+      if(visible&&!document.hidden&&!paused)video.play().catch(()=>{});
+    }
+    function mark(){
+      let i=0;
+      while(i+1<cuts.length&&video.currentTime>=cuts[i+1][0])i++;
+      for(const [j,b] of Array.from(rail.children).entries()){
+        if(i===j)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');
+      }
+    }
+    video.addEventListener('timeupdate',mark);
+    video.addEventListener('play',()=>{paused=false});
+    video.addEventListener('pause',()=>{if(!switching&&visible&&!document.hidden&&!video.ended)paused=true});
+    video.addEventListener('loadedmetadata',()=>{switching=false;if(pendingTime!==null){video.currentTime=pendingTime;pendingTime=null}mark()});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)video.pause();else if(visible) start()});
+    new IntersectionObserver(([entry])=>{
+      visible=entry.isIntersecting&&entry.intersectionRatio>=.22;
+      if(visible) start();else video.pause();
+    },{threshold:[0,.22]}).observe(video);
+    rail.addEventListener('click',ev=>{
+      const b=ev.target.closest('button');if(!b)return;
+      paused=false;
+      const t=Number(b.dataset.sec);
+      if(video.readyState>=1)video.currentTime=t;else pendingTime=t;
+      start();mark();
+    });
+    const tabs=Array.from(document.querySelectorAll('[data-arena]'));
+    tabs.forEach((b,i)=>b.addEventListener('keydown',ev=>{
+      const dir={ArrowLeft:-1,ArrowRight:1,Home:-i,End:tabs.length-1-i}[ev.key];
+      if(dir===undefined)return;ev.preventDefault();
+      const next=tabs[(i+tabs.length+dir)%tabs.length];next.focus();next.click();
+    }));
+    arenaReel=key=>{
+      if(current===key)return;
+      switching=true;pendingTime=null;
+      request?.abort();request=null;
+      if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null;}
+      current=key;cuts=reelCuts[key];
+      const stage=document.querySelector('.reel-stage');
+      stage.dataset.game=key;
+      video.pause();video.removeAttribute('src');
+      video.poster='/assets/reels/'+key+'.jpg';
+      video.setAttribute('aria-label',ARENAS[key].title+' gameplay highlights');
+      video.load();
+      rail.innerHTML=cuts.map(([sec,label])=>`<button type="button" data-sec="${sec}"><small>${stamp(sec)}</small>${label}</button>`).join('');
+      mark();
+      if(visible)start();
+    };
+  }
+
 
   function renderArenaView(key) {
     activeArenaKey = ARENAS[key] ? key : 'gp';
@@ -592,12 +681,12 @@
       btn.classList.toggle('active', on);
       btn.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    const img = document.getElementById('arena-img');
+    arenaReel(activeArenaKey);
     const tag = document.getElementById('arena-tag');
     const title = document.getElementById('arena-title');
     const desc = document.getElementById('arena-desc');
     const cmds = document.getElementById('arena-cmds');
-    if (img) { img.src = a.img; img.alt = a.alt; }
+
     if (tag) tag.textContent = a.tag;
     if (title) title.textContent = a.title;
     document.getElementById('arena-rule').textContent = a.rule;
@@ -1717,7 +1806,7 @@
       `).join('');
     }
 
-    // GTA: Vice Grip Header Specs & Scrollytelling Panels
+    // Vice Grip Header Specs & Scrollytelling Panels
     // The project banner shows test metrics only. Checklist counts stay in the native PC section.
     for (const [id, value, suffix] of [
       ['vg-runs-val', tel.total_runs, ''],
@@ -2033,12 +2122,16 @@
     select(topics[0]);
   }
   document.addEventListener('DOMContentLoaded', () => {
-    renderArenaView('gp');
+    initReels();renderArenaView('gp');
     bindEvents();
     initMaxPlayer();
     renderTeam();
     initMotionChoreography();
-    initMarbleForgeCanvas();
+    const lab=document.querySelector('.skin-lab');
+    lab.addEventListener('toggle',()=>{
+      if(lab.open&&!lab.dataset.ready){lab.dataset.ready='1';initMarbleForgeCanvas();}
+      else if(lab.open){window.dispatchEvent(new Event('resize'));lab.resume?.();}
+    });
     const initialHash = location.hash;
     fetchLiveState().then(() => {
       if (location.hash !== initialHash) return;
