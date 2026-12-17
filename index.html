@@ -10,7 +10,7 @@
   <meta name="description" content="Official home of OpenGrip: 24/7 Rumble stream with Max, our AI co-host, Vice Grip native PC port &amp; engineering archive, Marbles Arena ranked ladder, and community.">
   <meta name="theme-color" content="#07080e">
   <link rel="icon" type="image/png" href="/assets/emblem.png">
-  <link rel="stylesheet" href="/styles.css?v=case1">
+  <link rel="stylesheet" href="/styles.css?v=polish7">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -84,11 +84,11 @@
               <span id="hero-live-eyebrow">OPENGRIP ON RUMBLE</span>
             </div>
             <h1 id="hero-heading">OPEN<span>GRIP</span></h1>
-            <p class="channel-motto">I build it. Chat breaks it.</p>
-            <p class="hero-lead">I’m building Vice Grip live on PC. Spot a glitch and watch me chase it down. Between test runs, type <strong>!play</strong> in Rumble chat to race your marble.</p>
+            <p class="channel-motto">Built with chat. Live 24/7.</p>
+            <p class="hero-lead">Help me test Vice Grip on PC, ask <a href="#max">Max</a> a question, or type <code>!play</code> in chat to race your marble between runs.</p>
             <div class="hero-cta-row">
-              <a href="https://rumble.com/user/opengrip" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">Watch live <span aria-hidden="true">↗</span></a>
-              <a href="#marbles" class="btn btn-ghost btn-lg"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12Q15 16 14 3M10 21Q8 13 21 11M7 10Q8 7 11 7"/></svg>See the games</a>
+              <a href="https://rumble.com/user/opengrip" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">Watch on Rumble <span aria-hidden="true">↗</span></a>
+              <a href="#marbles" class="btn btn-ghost btn-lg"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12Q15 16 14 3M10 21Q8 13 21 11M7 10Q8 7 11 7"/></svg>Play Marbles</a>
             </div>
           </div>
           <img class="signal-crest" src="/assets/signal.svg" alt="" width="460" height="460">
@@ -108,12 +108,7 @@
         </aside>
       </div>
 
-      <nav class="shell quick-tour" aria-label="Explore the stream">
-        <a href="#vice-grip"><img src="/assets/editorial/vice-grip-cover.png?v=2" alt=""><span><small>Vice Grip · PC</small><b>Follow the build</b></span><span class="arr" aria-hidden="true">↘</span></a>
-        <a href="#marbles"><img src="/assets/reels/abyss.jpg" alt=""><span><small>Four chat games</small><b>Watch the action</b></span><span class="arr" aria-hidden="true">↘</span></a>
-        <a href="#max"><span class="tour-wave" aria-hidden="true"><i style="height:8%"></i><i style="height:19%"></i><i style="height:32%"></i><i style="height:16%"></i><i style="height:47%"></i><i style="height:28%"></i><i style="height:72%"></i><i style="height:41%"></i><i style="height:23%"></i><i style="height:53%"></i><i style="height:32%"></i><i style="height:13%"></i><i style="height:24%"></i><i style="height:10%"></i></span><span><small>AI co-host</small><b>Hear Max on air</b></span><span class="arr" aria-hidden="true">↘</span></a>
-      </nav>
-      <div class="proof-strip reveal-item"><div class="shell snapshot-note" id="stats-date"></div>
+      <div class="proof-strip reveal-item">
         <div class="shell proof-grid">
           <div class="proof-stat">
             <div class="proof-num tabular">24/7</div>
@@ -198,7 +193,7 @@
         <details class="fold" id="community-extras">
           <summary><span><b>Community goals &amp; emotes</b><small>See what chat has unlocked and browse the subscriber emotes.</small></span></summary>
           <div class="fold-pad">
-            <div class="stream-goals"><h2 class="sub-h2">Community goals</h2><div class="studio-goals">
+            <div class="snapshot-note" id="stats-date"></div><div class="stream-goals"><h2 class="sub-h2">Community goals</h2><div class="studio-goals">
             <div class="goal-meter">
               <div class="goal-meter-head">
                 <span class="goal-name">Subscriber goal</span>
@@ -259,27 +254,14 @@
         </div>
 
 
-        <nav class="project-links" aria-label="Vice Grip project">
-          <a href="#dev-notes">Dev notes</a><a href="#build-log">Build log</a><a href="#history">Timeline</a><a href="#architecture">Architecture</a><a href="#frame-lab">Frame time lab</a><a href="#lighting">Lighting</a>
-        </nav>
-        <details class="fold" id="build-story">
-          <summary><span><b>How Vice Grip started</b><small>What it took to get a picture on screen.</small></span></summary>
-          <div class="fold-pad">
-            <div id="project-story" class="project-story">
-          <div><span class="eyebrow">The project</span><h3>From first boot<br>to native PC.</h3><p class="vg-independent">An independent community project. No official affiliation.</p></div>
-          <div><p>Our first build averaged 3.9 frames a second. Getting a picture on screen was the first win. Getting every frame to arrive on time is the harder part.</p>
-          <p>The console shares memory between the CPU and GPU. Our early Windows builds spent time copying and checking that data. We’re replacing those extra steps with direct updates to PC graphics resources.</p>
-          <p>Watch the boat when the camera pulls back. We once had the waves looking right while the boat sat too low. If you spot something like that, drop the timestamp in chat so we can replay it.</p></div>
-        </div>
-          </div>
-        </details>
         <details class="fold" id="build-library">
-          <summary><span><b>Dev notes · From console to native PC</b><small>Follow a frame through three architectures, then explore the engineering logs.</small></span></summary>
+          <summary><span><b>Inside Vice Grip</b><small>From the first frame to native PC rendering. Explore the design, experiments and developer notes.</small></span></summary>
           <div class="fold-pad">
             <section id="dev-notes" aria-label="Vice Grip project library">
           <h3 class="sub-h2">Project library</h3>
       <div class="archive-tabs" role="tablist" aria-label="Engineering archive views">
-        <button type="button" role="tab" aria-selected="true" class="stage-tab active" data-hub-tab="guide">Dev notes</button>
+        <button type="button" role="tab" aria-selected="true" class="stage-tab active" data-hub-tab="overview">Overview</button>
+        <button type="button" role="tab" aria-selected="false" class="stage-tab" data-hub-tab="guide">Dev notes</button>
         <button type="button" role="tab" aria-selected="false" class="stage-tab" data-hub-tab="notes" id="hub-tab-notes-btn">Build log (66)</button>
         <button type="button" role="tab" aria-selected="false" class="stage-tab" data-hub-tab="eras">Timeline</button>
         <button type="button" role="tab" aria-selected="false" class="stage-tab" data-hub-tab="arch">Architecture</button>
@@ -299,7 +281,13 @@
 <details><summary>Why can a clean audit still miss a visual bug?</summary><p>A shader can read perfectly synchronized data and still calculate the wrong position or color. Logs tell us which buffer and version were used. Comparing consecutive frames tells us whether a face, strand of hair or reflection actually behaved correctly.</p></details>
 <details><summary>When would we call it ready?</summary><p>The renderer is one part of the work. A PC release would also need stable input, menus, display settings, storage, audio, recovery from errors and tests on different machines. A working cutscene answers only the questions tested in that scene.</p></details>
 </div></div>
-<div id="hub-pane-guide" class="hub-pane frame-guide">
+<div id="hub-pane-overview" class="hub-pane"><div id="project-story" class="project-story">
+          <div><span class="eyebrow">The project</span><h3>From first boot<br>to native PC.</h3><p class="vg-independent">An independent community project. No official affiliation.</p></div>
+          <div><p>Our first build averaged 3.9 frames a second. Getting a picture on screen was the first win. Getting every frame to arrive on time is the harder part.</p>
+          <p>The console shares memory between the CPU and GPU. Our early Windows builds spent time copying and checking that data. We’re replacing those extra steps with direct updates to PC graphics resources.</p>
+          <p>Watch the boat when the camera pulls back. We once had the waves looking right while the boat sat too low. If you spot something like that, drop the timestamp in chat so we can replay it.</p></div>
+        </div></div>
+<div id="hub-pane-guide" class="hub-pane frame-guide" hidden>
   <div class="frame-intro">
     <div><span class="intro-tag">Vice Grip / Developer notes</span>
     <h4>From console to native PC</h4>
@@ -460,7 +448,7 @@
   </div>
 </details>
 <details class="fold" id="lighting">
-  <summary><span><b>What does a ray actually hit?</b><small>From a reflection in a shop window to a shadow moving under a streetlight.</small></span></summary>
+  <summary><span><b>What does a ray actually hit?</b><small>DXR 1.1 · See how reflections, shadows and particles use ray tracing.</small></span></summary>
   <div class="fold-pad casebook read-guide">
     <p>A ray is a question about a scene. For a shadow, is anything blocking the light? For a reflection, what surface lies along the reflected direction? The answer depends on which objects the GPU knows about at that moment.</p>
     <div id="ray-examples"></div>
@@ -496,10 +484,10 @@
               <div id="game-cuts" role="group" aria-label="Gameplay chapters"></div>
             </div>
             <div class="film-aside">
-              <span class="meta-k" id="arena-tag"></span>
-              <h3 id="arena-title">Grand Prix</h3>
+              <div class="arena-identity"><span class="meta-k" id="arena-tag"></span>
+              <h3 id="arena-title">Grand Prix</h3></div>
               <p id="arena-desc"></p>
-              <div><div class="meta-k">RUMBLE CHAT COMMANDS</div><div class="cmd-list" id="arena-cmds"></div></div>
+              <div class="cmd-block"><div class="meta-k">RUMBLE CHAT COMMANDS</div><div class="cmd-list" id="arena-cmds"></div></div>
               <span id="arena-rule"></span>
             </div>
           </div>
@@ -517,9 +505,9 @@
 
             <div class="forge-bar">
               <div class="forge-skin-group" role="group" aria-label="Marble skin mode">
-                <button type="button" class="pill-btn active" data-skin="classic">Classic</button>
-                <button type="button" class="pill-btn" data-skin="sub-pfp">Subscriber avatar</button>
-                <button type="button" class="pill-btn" data-skin="gold-trail">Gold Fire</button>
+                <button type="button" class="pill-btn active" data-skin="classic" aria-pressed="true">Classic</button>
+                <button type="button" class="pill-btn" data-skin="sub-pfp" aria-pressed="false">Subscriber avatar</button>
+                <button type="button" class="pill-btn" data-skin="gold-trail" aria-pressed="false">Gold Fire</button>
               </div>
               <div class="forge-action-group">
                 <button type="button" class="cmd-fire-btn" id="btn-fire-boost">!boost</button>
@@ -548,20 +536,6 @@
               <input type="search" id="ladder-search" class="clean-input" placeholder="Search all ranked competitors..." autocomplete="off">
             </div>
 
-            <div class="filter-row" role="group" aria-label="Filter ranked ladder">
-              <button type="button" class="pill-btn active" data-tier-filter="all">All</button>
-              <button type="button" class="pill-btn" data-tier-filter="top10">Top 10</button>
-              <button type="button" class="pill-btn" data-tier-filter="BRZ">Bronze</button>
-              <button type="button" class="pill-btn" data-tier-filter="SILV">Silver</button>
-              <button type="button" class="pill-btn" data-tier-filter="GOLD">Gold</button>
-              <button type="button" class="pill-btn" data-tier-filter="PLAT">Platinum</button>
-              <button type="button" class="pill-btn" data-tier-filter="DIA">Diamond</button>
-              <button type="button" class="pill-btn" data-tier-filter="MAST">Master</button>
-              <button type="button" class="pill-btn" data-tier-filter="GM">Grandmaster</button>
-              <button type="button" class="pill-btn" data-tier-filter="CHAMP">Champion</button>
-              <button type="button" class="pill-btn" data-tier-filter="UNR">Placement</button>
-            </div>
-
             <div class="sort-wrap">
               <label class="sr-only" for="ladder-sort">Sort ladder by</label>
               <select id="ladder-sort" class="clean-select">
@@ -572,6 +546,20 @@
                 <option value="coins">Sort: Grip Coins</option>
                 <option value="races">Sort: Matches</option>
               </select>
+            </div>
+            <div class="filter-row" role="group" aria-label="Filter ranked ladder">
+              <button type="button" class="pill-btn active" aria-pressed="true" data-tier-filter="all">All</button>
+              <button type="button" class="pill-btn" aria-pressed="false" data-tier-filter="founders"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2 21 9 12 22 3 9Z M3 9H21 M12 2 8 9 12 22 16 9Z"/></svg>Founders</button>
+              <button type="button" class="pill-btn" aria-pressed="false" data-tier-filter="top10">Top 10</button>
+              <button type="button" class="pill-btn" aria-pressed="false" data-tier-filter="CHAMP"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6 8 10 12 3 16 10 21 6 18 17H6Z M6 21H18"/></svg>Champion</button>
+              <button type="button" class="pill-btn" aria-pressed="false" data-tier-filter="GM">Grandmaster</button>
+              <button type="button" class="pill-btn" aria-pressed="false" data-tier-filter="MAST">Master</button>
+              <button type="button" class="pill-btn" aria-pressed="false" data-tier-filter="DIA">Diamond</button>
+              <button type="button" class="pill-btn" aria-pressed="false" data-tier-filter="PLAT">Platinum</button>
+              <button type="button" class="pill-btn" aria-pressed="false" data-tier-filter="GOLD">Gold</button>
+              <button type="button" class="pill-btn" aria-pressed="false" data-tier-filter="SILV">Silver</button>
+              <button type="button" class="pill-btn" aria-pressed="false" data-tier-filter="BRZ">Bronze</button>
+              <button type="button" class="pill-btn" aria-pressed="false" data-tier-filter="UNR">Placement</button>
             </div>
           </div>
 
@@ -595,7 +583,7 @@
           </div>
 
           <div class="table-footer">
-            <span class="meta-k" id="ladder-count-txt">Loading ranked ladder...</span>
+            <span class="meta-k" id="ladder-count-txt" aria-live="polite">Loading ranked ladder...</span>
             <button type="button" class="btn btn-ghost btn-sm" id="toggle-all-ladder-btn">Show Full Roster</button>
           </div>
         </div>
@@ -718,6 +706,6 @@
 
 
 
-  <script src="/app.js?v=case1" defer></script>
+  <script src="/app.js?v=polish7" defer></script>
 </body>
 </html>

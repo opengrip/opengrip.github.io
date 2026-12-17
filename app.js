@@ -15,7 +15,7 @@
   let showAllLadder = false;
 
 
-  let activeArchiveTab = 'guide';
+  let activeArchiveTab = 'overview';
   let dnTopic = 'all';
   let dnQuery = '';
   let showAllNotes = false;
@@ -252,6 +252,9 @@
     const lab=canvas.closest('details');
     let scheduled=false;
     lab.resume=()=>{if(!scheduled)drawFrame()};
+    emblemImg.addEventListener('load',lab.resume);
+    lab.addEventListener('click',()=>{if(REDUCED_MOTION)lab.resume()});
+    window.addEventListener('resize',lab.resume);
     function drawFrame() {
       scheduled=false;
       if(!lab.open)return;
@@ -381,13 +384,16 @@
       ctx.fillStyle = baseGrad;
       ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
 
-      // Wrapped Emblem PFP texture on 175-Sub PFP mode
+      // A circular inlay inside the glass. Crop the source to fill the rotating disc.
       if (activeMarbleSkin === 'sub-pfp' && emblemImg.complete && emblemImg.naturalWidth > 0) {
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(angle * 0.5);
-        ctx.globalAlpha = 0.88;
-        ctx.drawImage(emblemImg, -R * 0.78, -R * 0.78, R * 1.56, R * 1.56);
+        const radius=R*.91, side=Math.min(emblemImg.naturalWidth,emblemImg.naturalHeight);
+        ctx.beginPath();
+        ctx.arc(0,0,radius,0,Math.PI*2);
+        ctx.clip();
+        ctx.drawImage(emblemImg,(emblemImg.naturalWidth-side)/2,(emblemImg.naturalHeight-side)/2,side,side,-radius,-radius,2*radius,2*radius);
         ctx.restore();
       }
 
@@ -516,11 +522,12 @@
     if (tag) tag.textContent = a.tag;
     if (title) title.textContent = a.title;
     document.getElementById('arena-rule').textContent = a.rule;
-    const card = document.querySelector('.arena-preview-card');
+    const card = document.querySelector('.film-aside .arena-identity');
     if (card && !REDUCED_MOTION) card.animate?.([{opacity:.56,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:240});
     if (desc) desc.textContent = a.desc;
     if (cmds) {
-      cmds.innerHTML = a.cmds.map((c) => `<span class="cmd-pill">${esc(c)}</span>`).join('');
+      const help={'!play':'Join the next match','!boost':'Get a burst of speed','!zap':'Zap the leader from 11th or lower','!landslide':'Send rocks across the volcano','!gust':'Call in a gust of wind','!ice':'Freeze a patch of ground','!plume':'Trigger a radiation plume','!manta':'Send a manta after the leader','!mine':'Drop a mine','!feast':'Spawn extra food','!rush':'Break through a barricade','!smoke':'Slow the pursuit'};
+      cmds.innerHTML=a.cmds.map(c=>'<div class="cmd-line"><code class="cmd-pill">'+esc(c)+'</code><span>'+esc(help[c])+'</span></div>').join('');
     }
   }
 
@@ -550,6 +557,7 @@
     // Filter + Sort Table
     const q = ladderQuery.trim().toLowerCase();
     const filtered = players.filter((p) => {
+      if (activeTierFilter === 'founders' && !p.demo_founder) return false;
       if (activeTierFilter === 'top10' && !p.top10_badge) return false;
       if (['BRZ','SILV','GOLD','PLAT','DIA','MAST','GM','CHAMP','UNR'].includes(activeTierFilter) && p.tier !== activeTierFilter) return false;
       if (q && !p.name.toLowerCase().includes(q) && !String(p.division).toLowerCase().includes(q)) return false;
@@ -565,12 +573,14 @@
     const visible = (showAllLadder || isFiltered) ? sorted : sorted.slice(0, 15);
 
     const tbody = document.getElementById('ladder-tbody');
+    const table=tbody?.closest('table');
+    if(table)table.dataset.sort=activeSortKey;
     if (tbody) {
       if (!visible.length) {
         tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--ink-muted);padding:28px">No players matched that filter.</td></tr>`;
       } else {
         tbody.innerHTML = visible.map((p) => `
-          <tr class="ladder-row" data-open-player="${esc(p.name)}">
+          <tr class="ladder-row" tabindex="0" data-open-player="${esc(p.name)}">
             <td class="tabular" style="color:var(--ink-muted);font-weight:700">${p.qualified?'#'+p.rank:'—'}</td>
             <td>
               <div class="player-cell">
@@ -694,7 +704,7 @@
 
   }
 
-  const libraryRoutes = {guide:'dev-notes',notes:'build-log',eras:'history',arch:'architecture',reference:'reference'};
+  const libraryRoutes = {overview:'project-story',guide:'dev-notes',notes:'build-log',eras:'history',arch:'architecture',reference:'reference'};
   function initCasebook(){
     const box=document.querySelector('.byte-demo');
     function bytes(value){
@@ -736,8 +746,8 @@
     if(dst.childElementCount||!groups?.length)return;
     dst.innerHTML=examples.map(([title,body],i)=>{
       const shaders=groups[i]?.shaders||[];
-      return '<details><summary>'+title+'</summary><p>'+body+'</p><details><summary>Shader names and jobs</summary>'+
-        shaders.map(sh=>'<p><code>'+esc(sh.name)+'</code><br>'+esc(sh.desc)+'</p>').join('')+'</details></details>';
+      return '<details><summary>'+title+'</summary><p>'+body+'</p><details><summary>Shader names and jobs · '+shaders.length+'</summary><div class="pass-grid">'+
+        shaders.map(sh=>'<p><code>'+esc(sh.name)+'</code>'+esc(sh.desc)+'</p>').join('')+'</div></details></details>';
     }).join('');
   }
 
@@ -826,6 +836,7 @@
     activeArchiveTab = tabKey;
     document.querySelectorAll('[data-hub-tab]').forEach((btn) => {
       const on = btn.getAttribute('data-hub-tab') === tabKey;
+      btn.tabIndex=on?0:-1;
       btn.classList.toggle('active', on);
       btn.setAttribute('aria-selected', on ? 'true' : 'false');
     });
@@ -1968,7 +1979,7 @@
     document.querySelectorAll('[data-skin]').forEach((btn) => {
       btn.addEventListener('click', () => {
         activeMarbleSkin = btn.getAttribute('data-skin') || 'classic';
-        document.querySelectorAll('[data-skin]').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('[data-skin]').forEach(b=>{b.classList.toggle('active',b===btn);b.setAttribute('aria-pressed',String(b===btn));});
       });
     });
     const boostBtn = document.getElementById('btn-fire-boost');
@@ -1983,6 +1994,19 @@
 
     // Ladder search, filter, sort & row click -> Career Drawer
     const lSearch = document.getElementById('ladder-search');
+    const compact=window.matchMedia('(max-width:560px)');
+    const choices=Array.from(document.getElementById('ladder-sort').options);
+    const originalLabels=choices.map(opt=>opt.textContent);
+    const labelSearch=()=>{
+      lSearch.placeholder=compact.matches?'Search racers':'Search all ranked competitors...';
+      choices.forEach((option,i)=>{
+        option.textContent=compact.matches ? originalLabels[i].replace('SR Rating','SR').replace('Grip Coins','Coins') : originalLabels[i];
+      });
+    };
+    compact.addEventListener('change',labelSearch);labelSearch();
+    document.getElementById('ladder-tbody').addEventListener('keydown',e=>{
+      if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-open-player]')){e.preventDefault();e.target.click();}
+    });
     if (lSearch) {
       lSearch.addEventListener('input', () => {
         ladderQuery = lSearch.value;
@@ -1992,7 +2016,7 @@
     document.querySelectorAll('[data-tier-filter]').forEach((btn) => {
       btn.addEventListener('click', () => {
         activeTierFilter = btn.getAttribute('data-tier-filter') || 'all';
-        document.querySelectorAll('[data-tier-filter]').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('[data-tier-filter]').forEach((b) => { b.classList.toggle('active', b === btn);b.setAttribute('aria-pressed',String(b===btn)); });
         if (STATE) renderPodiumAndLadder(STATE.ladder);
       });
     });
@@ -2019,7 +2043,28 @@
     });
 
     document.querySelectorAll('[data-hub-tab]').forEach((btn) => {
-      btn.addEventListener('click', () => openProjectLibrary(btn.getAttribute('data-hub-tab')));
+      const key=btn.dataset.hubTab;
+      const pane=document.getElementById('hub-pane-'+key);
+      btn.id=btn.id||'library-'+key;
+      btn.setAttribute('aria-controls',pane.id);
+      btn.tabIndex=key===activeArchiveTab ? 0 : -1;
+      pane.setAttribute('role','tabpanel');
+      pane.setAttribute('aria-labelledby',btn.id);
+      pane.tabIndex=0;
+      btn.addEventListener('click',()=>{
+        setArchiveTab(key);
+        // Switch in place. Only links from elsewhere should scroll to this panel.
+        history.replaceState(history.state,'','#'+libraryRoutes[key]);
+      });
+      btn.addEventListener('keydown',ev=>{
+        const items=Array.from(btn.parentElement.querySelectorAll('[data-hub-tab]'));
+        const i=items.indexOf(btn);
+        const j={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:items.length-1}[ev.key];
+        if(j===undefined)return;
+        ev.preventDefault();
+        const next=items[(j+items.length)%items.length];
+        next.focus({preventScroll:true});next.click();
+      });
     });
 
     const dnSearch = document.getElementById('devnotes-search');
