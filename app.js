@@ -235,6 +235,9 @@
     const pill = document.getElementById('vg-rm-pill');
     const chip = document.getElementById('vg-checks-chip');
     if (!list || !rm) return;
+    const key=JSON.stringify(rm.sections);
+    if(list.dataset.version===key)return;
+    list.dataset.version=key;
 
     const secs = Array.isArray(rm.sections) ? rm.sections : [];
     const verified = secs.filter(section => section.completed).length;
@@ -274,6 +277,9 @@
     const gridEl = document.getElementById('dxr-shader-grid');
     const sumEl = document.getElementById('dxr-group-summary');
     if (!tabsEl || !gridEl || !Array.isArray(groups) || !groups.length) return;
+    const dxrKey=JSON.stringify([activeDxrIdx,groups]);
+    if(tabsEl.dataset.set===dxrKey)return;
+    tabsEl.dataset.set=dxrKey;
 
     tabsEl.innerHTML = groups.map((g, idx) => `
       <button type="button" role="tab" aria-selected="${idx === activeDxrIdx}" class="pill-btn ${idx === activeDxrIdx ? 'active' : ''}" data-dxr-idx="${idx}">
@@ -302,7 +308,11 @@
     const wrap = document.getElementById('fps-chart-wrap');
     const readEl = document.getElementById('fps-chart-readout');
     const sumEl = document.getElementById('fps-chart-summary');
-    if (!wrap || !Array.isArray(points) || !points.length) return;
+    if (!wrap || !Array.isArray(points)) return;
+    if(!points.length){wrap.textContent='No recorded runs in this snapshot.';return;}
+    const stamp=JSON.stringify(points);
+    if(wrap.dataset.runs===stamp)return;
+    wrap.dataset.runs=stamp;
 
     const W = 560;
     const H = 225;
@@ -328,7 +338,7 @@
       const cx = xAt(i).toFixed(1);
       const showLbl = i === 0 || i === points.length - 1 || i % 3 === 0;
       return `
-        <g data-pt-idx="${i}" style="cursor:pointer">
+        <g tabindex="0" role="button" aria-label="${esc(p.label)}, average ${p.avg} FPS, peak ${p.peak} FPS, 1% low ${p.low1} FPS" data-pt-idx="${i}" style="cursor:pointer">
           <rect x="${(xAt(i) - pw / Math.max(2, points.length * 2)).toFixed(1)}" y="${padT}" width="${(pw / Math.max(1, points.length)).toFixed(1)}" height="${ph}" fill="transparent" />
           <circle cx="${cx}" cy="${yAt(p.peak).toFixed(1)}" r="3" fill="#38bdf8" />
           <circle cx="${cx}" cy="${yAt(p.avg).toFixed(1)}" r="4" fill="#e879f9" stroke="#0b0d17" stroke-width="1.5" />
@@ -339,7 +349,7 @@
     }).join('');
 
     wrap.innerHTML = `
-      <svg viewBox="0 0 ${W} ${H}" width="100%" height="225" role="img" aria-label="Post-Step-6 native FPS progression">
+      <svg viewBox="0 0 ${W} ${H}" width="100%" height="225" role="group" aria-label="Recorded test runs">
         ${grid}
         <path d="${pathFor('peak')}" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="5 4" />
         <path d="${pathFor('avg')}" fill="none" stroke="#e879f9" stroke-width="2.8" />
@@ -356,13 +366,13 @@
         const pt = points[Number(g.getAttribute('data-pt-idx'))];
         if (pt && readEl) {
           readEl.innerHTML = `
-            <span><strong>${esc(pt.label)}</strong> · 100% HW DXR 1.1</span>
+            <span><strong>${esc(pt.label)}</strong> · Recorded run</span>
             <span class="tabular" style="color:var(--cyan)">${pt.avg} AVG · ${pt.peak} PEAK · ${pt.low1} 1% LOW</span>
           `;
         }
       };
       g.addEventListener('mouseenter', show);
-      g.addEventListener('click', show);
+      g.addEventListener('click', show);g.addEventListener('focus',show);g.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();show();}});
     });
   }
 
@@ -867,7 +877,40 @@
   }
 
   const libraryRoutes = {guide:'dev-notes',notes:'build-log',eras:'history',arch:'architecture',reference:'reference'};
+  function installTimingLab(){
+    const lab=document.querySelector('.lab-box');
+    const cpu=lab.querySelector('[data-cpu]'),gpu=lab.querySelector('[data-gpu]');
+    function update(){
+      const c=Number(cpu.value),g=Number(gpu.value),time=Math.max(c,g);
+      for(const [id,ms] of [['cpu',c],['gpu',g]]){
+        lab.querySelector('#'+id+'-ms').textContent=ms+' ms';
+        lab.querySelector('.lab-'+id).style.width=(ms/40*100)+'%';
+      }
+      lab.querySelector('.lab-result b').textContent=(1000/time).toFixed(1)+' FPS';
+      lab.querySelector('.lab-result span').textContent=c===g?'Equal times':(c>g?'CPU':'GPU')+' limited';
+      const improve=c===g?'Both stages need to finish sooner.':c>g?'A faster GPU still has to wait for the CPU.':'The GPU is still drawing when the CPU finishes its work.';
+      lab.querySelector('.lab-result-text').textContent=improve+' '+(time<=1000/60?'Both fit the 60 FPS budget.':'The slower stage takes '+(time-1000/60).toFixed(1)+' ms more than the 60 FPS budget.');
+    }
+    lab.addEventListener('input',update);update();
+  }
+  function publicationFacts(data){
+    const rows=data.telemetry?.fps_post_step6||[],last=rows.at(-1);
+    const date=new Date(data.generated_at_utc);
+    const dateLabel=Number.isFinite(+date)?date.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}):'Date unavailable';
+    const stamp=document.getElementById('run-stamp');
+    if(stamp)stamp.textContent='Snapshot · '+dateLabel+' · '+rows.length+' runs in this comparison';
+    for(const [id,key] of [['vg-peak-val','avg'],['vg-tex-val','low1']]){
+      const x=document.getElementById(id);
+      x.textContent=last&&Number.isFinite(last[key])&&last[key]>0?last[key].toFixed(1)+' FPS':'—';
+    }
+    document.getElementById('vg-dxr-val').textContent=String((data.telemetry?.dxr_groups||[]).reduce((s,g)=>s+g.shaders.length,0)||'—');
+    const time=document.getElementById('stats-date');
+    if(time)time.textContent='Stream snapshot · '+dateLabel;
+  }
+
+
   function initFrameGuide() {
+    installTimingLab();
     const guide=document.querySelector('.frame-guide');
     const choices=Array.from(guide.querySelectorAll('[data-trace]'));
     function choose(b) {
@@ -899,6 +942,9 @@
     if(!fold)return;
     fold.open=true;
     if(key)setArchiveTab(key);
+    if(id==='frame-lab'){
+      setArchiveTab('guide');target.open=true;
+    }
     requestAnimationFrame(()=>target.scrollIntoView({block:'start',behavior:'instant'}));
   }
   document.addEventListener('click',e=>{
@@ -957,57 +1003,22 @@
 
     renderDevNotesList(eng.notes || []);
 
-    const subGrid = document.getElementById('subsys-grid');
-    if (subGrid && Array.isArray(eng.subsystems)) {
-      subGrid.innerHTML = eng.subsystems.map((s) => `
-        <div class="subsys-card">
-          <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px">
-            <strong>${esc(s.layer)} · ${esc(s.name)}</strong>
-            <span class="rm-badge ${s.state_key === 'done' ? 'done' : 'active'}">${esc(s.status)}</span>
-          </div>
-          <div class="metric-chip" style="display:inline-block;margin-bottom:10px">${esc(s.gain)}</div>
-          <p style="margin:0 0 8px;font-size:0.86rem;color:var(--ink-soft)"><strong style="color:var(--ink)">Verified:</strong> ${esc(s.done)}</p>
-          <p style="margin:0;font-size:0.82rem;color:var(--ink-muted)"><strong style="color:var(--ink-soft)">Next:</strong> ${esc(s.left)}</p>
-        </div>
-      `).join('');
-    }
-
+    const eraTitles=['The first picture and hardware ray tracing','Managing video memory','Fixing the shoreline, lighting and hair','Connecting the engine to Windows','Retiring duplicate work','Direct GPU access and shader changes','One buffer for shared graphics data'];
+    const eraNotes=['The first build averaged 3.9 FPS. The team then brought up hardware ray tracing and checked that all 26 identified shader programs compiled.','Temporary graphics settings moved into CPU-visible video memory. The team also reduced repeated copies and changed how long GPU resources stayed allocated.','A frame recorder helped track down black sand, missing eye lighting and hair artifacts. Later tests recorded a faster boat scene.','The engine started passing resource and command information directly to the PC renderer. GPU texture conversion and parallel loading followed.','The team removed duplicate resource tables and retired console-specific ray-tracing components. Lines removed measure code size, not speed.','The renderer fetched triangle data directly for ray tracing. The team also worked on buffer lifetimes, shader precision and cache reuse.','A 100 MiB region moved to one GPU resource. The team also restored the return path for water heights. The count shown here belongs to an earlier version of the roadmap.'];
     const erasEl = document.getElementById('eras-list');
     if (erasEl && Array.isArray(eng.eras)) {
-      erasEl.innerHTML = eng.eras.slice().reverse().map((e) => `
+      erasEl.innerHTML = eng.eras.map((e,i) => `
         <div class="era-row">
           <div>
             <div class="note-date" style="color:var(--cyan)">${esc(e.era)}</div>
-            <div class="meta-k" style="margin-top:2px">${esc(e.dates)}</div>
+            <div class="meta-k" style="margin-top:2px">${esc(e.dates.replace(' (Active)',''))}</div>
           </div>
           <div>
-            <strong style="display:block;margin-bottom:4px;font-family:var(--font-display)">${esc(e.title)}</strong>
-            <span style="font-size:0.86rem;color:var(--ink-soft)">${esc(e.detail)}</span>
+            <strong style="display:block;margin-bottom:4px;font-family:var(--font-display)">${esc(eraTitles[i]||e.title)}</strong>
+            <span style="font-size:0.86rem;color:var(--ink-soft)">${esc(eraNotes[i]||e.detail)}</span>
           </div>
           <span class="metric-chip">${esc(e.metric)}</span>
         </div>
-      `).join('');
-    }
-
-    const diffTb = document.getElementById('d3d12-diff-tbody');
-    if (diffTb && Array.isArray(eng.d3d12_diff)) {
-      diffTb.innerHTML = eng.d3d12_diff.map((r) => `
-        <tr>
-          <td><strong>${esc(r.area)}</strong></td>
-          <td style="color:var(--ink)">${esc(r.pc)}</td>
-          <td style="color:var(--ink-soft)">${esc(r.console)}</td>
-        </tr>
-      `).join('');
-    }
-
-    const umaTb = document.getElementById('uma-map-tbody');
-    if (umaTb && Array.isArray(eng.uma_classes)) {
-      umaTb.innerHTML = eng.uma_classes.map((r) => `
-        <tr>
-          <td><strong>${esc(r.region)}</strong></td>
-          <td class="tabular" style="font-size:0.8rem;color:var(--gold)">${esc(r.flags)}</td>
-          <td style="color:var(--ink)">${esc(r.pc_target)}</td>
-        </tr>
       `).join('');
     }
 
@@ -1721,8 +1732,8 @@
     if (track) track.textContent = st.music_track ? `${st.music_track}` : '24/7 Studio Playlist';
 
     // Goals inside Unified Hero Studio Card
-    const subs = Number(goals.subscribers ?? 147);
-    const subGoal = Math.max(1, Number(goals.sub_goal || 175));
+    const subs = Number(goals.subscribers ?? 0);
+    const subGoal = Math.max(1, Number(goals.sub_goal || 200));
     const subPct = Math.min(100, Math.round((subs / subGoal) * 100));
     const subVal = document.getElementById('hero-sub-val');
     const subBar = document.getElementById('hero-sub-bar');
@@ -1731,15 +1742,13 @@
     if (subBar) subBar.style.width = `${subPct}%`;
     if (subNote) {
       const rem = Math.max(0, subGoal - subs);
-      subNote.textContent = rem > 0
-        ? `${rem} more subs unlock profile picture marbles for everyone subscribed.`
-        : 'Rumble PFP Marble Skins active for all subscribers!';
+      subNote.textContent = subGoal===200 && rem ? rem+' more subscriptions unlock custom finisher lines for subscribers.' : 'Subscriber marbles can wear their Rumble profile picture.';
     }
 
     // Monumental Proof Counters
     animateCounter(document.getElementById('stat-subs'), subs);
-    animateCounter(document.getElementById('stat-players'), ladder.total_players || 155);
-    animateCounter(document.getElementById('stat-runs'), tel.total_runs || 1962);
+    animateCounter(document.getElementById('stat-players'), ladder.total_players ?? 0);
+    animateCounter(document.getElementById('stat-runs'), tel.total_runs ?? 0);
 
     // Emotes Showcase
     const emGrid = document.getElementById('emote-grid');
@@ -1754,19 +1763,14 @@
 
     // Vice Grip Header Specs & Scrollytelling Panels
     // The project banner shows test metrics only. Checklist counts stay in the native PC section.
-    for (const [id, value, suffix] of [
-      ['vg-runs-val', tel.total_runs, ''],
-      ['vg-dxr-val', tel.dxr_shaders_active, ''],
-      ['vg-peak-val', tel.post_step6_peak_fps, ' FPS'],
-      ['vg-tex-val', tel.hq_tex_pct, '%'],
-    ]) {
-      const el = document.getElementById(id);
-      if (el) el.textContent = Number.isFinite(value) ? value.toLocaleString('en-US') + suffix : '—';
-    }
+    const runs=document.getElementById('vg-runs-val');
+    if(runs)runs.textContent=Number.isFinite(tel.total_runs)?tel.total_runs.toLocaleString('en-US'):'—';
+    publicationFacts(data);
     const vgAvg = document.getElementById('vg-avg-chip');
-    if (vgAvg) vgAvg.textContent = `${tel.latest_avg_fps || 29.5} FPS Latest Avg`;
-    const vgVram = document.getElementById('vg-vram-chip');
-    if (vgVram) vgVram.textContent = `${tel.vram_gb || 10.4} GB Active VRAM`;
+    const sample=tel.fps_post_step6?.at(-1);
+    if(vgAvg)vgAvg.textContent=sample?.avg ? sample.avg+' FPS average' : 'Average unavailable';
+    const low=document.getElementById('vg-vram-chip');
+    if(low)low.textContent=sample?.low1 ? sample.low1+' FPS 1% low' : '1% low unavailable';
 
     renderRoadmapStage(data.roadmap);
     renderDxrExplorer(tel.dxr_groups || []);
