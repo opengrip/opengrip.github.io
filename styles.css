@@ -3316,6 +3316,8 @@ section[id],div[id]{scroll-margin-top:132px}
  #leaderboard .player-cell{min-width:0}
 }
 @media(max-width:760px){
+ #ray-examples .pass-grid{grid-template-columns:minmax(0,1fr)}
+ #ray-examples .pass-grid>p{padding:12px}
  #stream .hero-grid{padding-block:45px 26px}
  #stream #hero-heading{font-size:12.5vw;margin:24px 0 16px}
  #stream .hero-lead{font-size:16px;max-width:44ch}
