@@ -866,7 +866,7 @@
 
   }
 
-  const libraryRoutes = {notes:'dev-notes',eras:'history',arch:'architecture',credits:'credits',reference:'reference'};
+  const libraryRoutes = {notes:'dev-notes',eras:'history',arch:'architecture',reference:'reference'};
   function showProjectRoute() {
     const key = Object.keys(libraryRoutes).find(k => '#' + libraryRoutes[k] === location.hash);
     if (!key) return;
@@ -2027,7 +2027,7 @@
     fetchLiveState().then(() => {
       if (location.hash !== initialHash) return;
       // Live emotes, rankings and founder rows move section anchors after first paint.
-      if (['#max', '#vice-grip', '#project-story', '#vg-scrolly', '#marbles', '#founding-100', '#merch', '#moderators'].includes(initialHash)) {
+      if (['#max', '#vice-grip', '#project-story', '#vg-scrolly', '#marbles', '#founding-100', '#merch'].includes(initialHash)) {
         document.getElementById(initialHash.slice(1)).scrollIntoView({block: 'start', behavior: 'instant'});
       } else {
         showProjectRoute();
