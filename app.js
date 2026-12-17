@@ -867,12 +867,21 @@
   }
 
   const libraryRoutes = {notes:'dev-notes',eras:'history',arch:'architecture',reference:'reference'};
-  function showProjectRoute() {
-    const key = Object.keys(libraryRoutes).find(k => '#' + libraryRoutes[k] === location.hash);
-    if (!key) return;
-    setArchiveTab(key);
-    document.getElementById('dev-notes').scrollIntoView({block:'start'});
+  function showProjectRoute(){
+    const key=Object.keys(libraryRoutes).find(k=>'#'+libraryRoutes[k]===location.hash);
+    const id=key?'dev-notes':location.hash.slice(1);
+    const target=document.getElementById(id);
+    if(!target)return;
+    const fold=target.closest('details.fold');
+    if(!fold)return;
+    fold.open=true;
+    if(key)setArchiveTab(key);
+    requestAnimationFrame(()=>target.scrollIntoView({block:'start',behavior:'instant'}));
   }
+  document.addEventListener('click',e=>{
+    const anchor=e.target.closest('a[href^="#"]');
+    if(anchor&&anchor.hash===location.hash)showProjectRoute();
+  });
   function openProjectLibrary(key = 'notes') {
     if (location.hash === '#' + libraryRoutes[key]) showProjectRoute();
     else location.hash = libraryRoutes[key];
@@ -1656,7 +1665,7 @@
      ======================================================================== */
   let lastArchive;
   function hydrate(data, offline = false) {
-    
+
     if (!data) return;
     STATE = data;
 
@@ -2027,13 +2036,13 @@
     fetchLiveState().then(() => {
       if (location.hash !== initialHash) return;
       // Live emotes, rankings and founder rows move section anchors after first paint.
-      if (['#max', '#vice-grip', '#project-story', '#vg-scrolly', '#marbles', '#founding-100', '#merch'].includes(initialHash)) {
+      if (['#max', '#vice-grip', '#marbles', '#founding-100', '#merch'].includes(initialHash)) {
         document.getElementById(initialHash.slice(1)).scrollIntoView({block: 'start', behavior: 'instant'});
       } else {
         showProjectRoute();
       }
     });
-    
+
 
 
   });
