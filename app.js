@@ -17,7 +17,7 @@
   let showAllLadder = false;
 
 
-  let activeArchiveTab = 'notes';
+  let activeArchiveTab = 'guide';
   let dnTopic = 'all';
   let dnQuery = '';
   let showAllNotes = false;
@@ -866,7 +866,30 @@
 
   }
 
-  const libraryRoutes = {notes:'dev-notes',eras:'history',arch:'architecture',reference:'reference'};
+  const libraryRoutes = {guide:'dev-notes',notes:'build-log',eras:'history',arch:'architecture',reference:'reference'};
+  function initFrameGuide() {
+    const guide=document.querySelector('.frame-guide');
+    const choices=Array.from(guide.querySelectorAll('[data-trace]'));
+    function choose(b) {
+      for(const choice of choices){
+        choice.setAttribute('aria-pressed',String(choice===b));
+        document.getElementById(choice.getAttribute('aria-controls')).hidden=choice!==b;
+      }
+    }
+    guide.addEventListener('click',e=>{
+      const button=e.target.closest('[data-trace]');
+      if(button)choose(button);
+      const related=e.target.closest('[data-log-query]');
+      if(!related)return;
+      resetNotes();
+      dnQuery=related.dataset.logQuery;
+      document.querySelector('#devnotes-search').value=dnQuery;
+      if(STATE?.engineering) renderDevNotesList(STATE.engineering.notes);
+      openProjectLibrary('notes');
+    });
+  }
+
+
   function showProjectRoute(){
     const key=Object.keys(libraryRoutes).find(k=>'#'+libraryRoutes[k]===location.hash);
     const id=key?'dev-notes':location.hash.slice(1);
@@ -915,7 +938,7 @@
     const cntBtn = document.getElementById('archive-total-count');
     if (cntBtn) cntBtn.textContent = String(totalN);
     const tabBtn = document.getElementById('hub-tab-notes-btn');
-    if (tabBtn && totalN > 0) tabBtn.textContent = `Dev notes (${totalN})`;
+    if (tabBtn && totalN > 0) tabBtn.textContent = `Build log (${totalN})`;
 
     // 3 Latest Notes Preview Strip on the main page (zero bloat!)
     const prevEl = document.getElementById('latest-notes-preview');
@@ -1834,7 +1857,7 @@
     // Engineering Archive Drawer triggers & tabs
     ['closing-archive-btn', 'footer-archive-btn'].forEach((id) => {
       const el = document.getElementById(id);
-      if (el) el.addEventListener('click', () => openProjectLibrary('notes'));
+      if (el) el.addEventListener('click', () => openProjectLibrary('guide'));
     });
 
     document.querySelectorAll('[data-hub-tab]').forEach((btn) => {
@@ -2023,7 +2046,7 @@
     select(topics[0]);
   }
   document.addEventListener('DOMContentLoaded', () => {
-    initReels();renderArenaView('gp');
+    initFrameGuide();initReels();renderArenaView('gp');
     bindEvents();
     initMaxPlayer();
     initMotionChoreography();

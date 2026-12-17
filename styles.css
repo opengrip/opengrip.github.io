@@ -3108,3 +3108,82 @@ section[id],div[id]{scroll-margin-top:132px}
 #stream .hero-lead{font-size:15px}
 }
 @media(prefers-reduced-motion:reduce){.quick-tour a{transition:none}}
+
+
+#dev-notes .archive-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 17px}
+#dev-notes .archive-scroll-body{padding-top:0}
+.frame-guide{color:#f6f5ff}
+.frame-intro{display:grid;grid-template-columns:minmax(0,1fr) 228px;gap:24px;align-items:center;padding:clamp(18px,3vw,38px);margin:12px 0 24px;background:radial-gradient(ellipse at 90% 0%,#772baa44,transparent 56%),linear-gradient(120deg,#201939,#121124);border:1px solid #be9cff38;border-radius:18px}
+.frame-guide h4,.frame-guide h5,.frame-guide p{margin:0}
+.frame-guide .intro-tag,.frame-guide .frame-label,.frame-guide .trace-tag{font:700 11px/1.6 var(--font-mono);text-transform:uppercase;letter-spacing:.11em;color:#c9aaff}
+.frame-guide h4{font:700 clamp(28px,3.4vw,49px)/1.1 var(--font-display);letter-spacing:-.052em;margin:8px 0 15px;text-wrap:balance}
+.frame-guide p{font:500 16px/1.6 var(--font-sans);color:#d4cfe1;max-width:75ch}
+.frame-guide .frame-goal{padding:10px 4px 10px 26px;border-left:1px solid #c3aff344}
+.frame-goal strong{display:block;font:700 44px/1.2 var(--font-display);letter-spacing:-.047em;color:#86f3d3}
+.frame-goal strong small{font-size:20px;letter-spacing:0}
+.frame-goal .frame-label{color:#86f3d3}
+.frame-guide .frame-goal p{font-size:13px;margin-top:6px}
+.trace-select{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 17px}
+.trace-select button,.frame-links button{border:1px solid #ffffff26;color:#d7d3e8;border-radius:9px;background:#1d192a;font:600 14px var(--font-sans);padding:11px 16px;cursor:pointer}
+.trace-select .frame-label{margin-right:6px;color:#c3bcd3}
+.trace-select button:hover,.frame-links button:hover{border-color:#84e9d4}
+.trace-select button[aria-pressed=true]{background:#88efd2;color:#091b1a;border-color:#88efd2}
+.trace-case{border-radius:16px;border:1px solid #ffffff20;background:#100f1b;overflow:hidden}
+.trace-case[hidden]{display:none}
+.trace-heading,.trace-proof{padding:21px 26px}
+.frame-guide .trace-heading h5{font:700 clamp(20px,2.2vw,28px)/1.25 var(--font-display);letter-spacing:-.035em;margin-bottom:7px}
+.trace-row{display:grid;grid-template-columns:160px minmax(0,1fr);padding:20px 26px;gap:18px;border-top:1px solid #ffffff16;align-items:start;--stage:#bba4ff}
+.trace-row.stage1{--stage:#ffc284;background:#fcaf6205}
+.trace-row.stage2{--stage:#73ecc7;background:#57dbce06}
+.trace-stage{padding-top:4px;color:var(--stage);font:700 18px var(--font-display)}
+.trace-stage small{display:block;font:600 11px/1.6 var(--font-mono);opacity:.85;margin-bottom:3px;letter-spacing:.1em;text-transform:uppercase}
+.trace-chain{display:flex;align-items:stretch;gap:0;margin-bottom:10px}
+.trace-node{display:grid;place-items:center;text-align:center;border:1px solid color-mix(in srgb,var(--stage) 36%,transparent);background:color-mix(in srgb,var(--stage) 8%,#100f1b);color:#fcfbff;font:600 14px/1.28 var(--font-sans);padding:10px 6px;border-radius:8px;flex:1;min-width:0}
+.trace-node.work{background:#432a1f;color:#ffd09f;border-style:dashed}
+.trace-chain svg{align-self:center;flex:none;width:clamp(22px,3vw,44px);height:16px;stroke:var(--stage);fill:none;stroke-width:1.5}
+.frame-guide .trace-row p{font-size:15px}
+.trace-proof{display:flex;gap:18px;background:#211b33;border-top:1px solid #ffffff15}
+.frame-guide .trace-proof p{font-size:15px;color:#f0eaff}
+.trace-proof .trace-tag{width:160px;flex:none;padding-top:4px}
+.frame-guide details{border-top:1px solid #ffffff20;padding:0 26px}
+.frame-guide summary{cursor:pointer;display:flex;align-items:center;gap:11px;list-style:none;color:#8cf3d3;font:600 15px/1.45 var(--font-sans);padding:18px 0}
+.frame-guide summary::-webkit-details-marker{display:none}
+.frame-guide summary:after{content:'+';font:600 19px var(--font-mono);margin-left:auto}
+.frame-guide details[open]>summary:after{content:'−'}
+.frame-deep{display:grid;gap:16px;padding-bottom:22px}
+.frame-deep strong{display:block;color:#eee9ff;font:700 17px var(--font-display);margin-bottom:4px}
+.frame-guide .frame-deep p{font-size:15px}
+.frame-links{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.frame-links button{padding:9px 12px;font-size:13px;color:#d9c4ff}
+.frame-guide .frame-method{margin-top:22px}
+.frame-method h5{font:700 23px var(--font-display);letter-spacing:-.035em}
+.frame-method ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;list-style:none;padding:0;margin:14px 0}
+.frame-method li{border-top:2px solid #9a80ff70;padding:13px 0}
+.frame-guide .frame-method li p{font-size:14px;margin-top:4px}
+.frame-method a{color:#9bf3db;font-weight:600}
+@media(max-width:830px){
+ .frame-intro{grid-template-columns:1fr;gap:15px}
+ .frame-guide .frame-goal{padding:15px 0 0;border-left:0;border-top:1px solid #ffffff30}
+ .frame-goal strong{font-size:26px;display:inline;margin-left:12px}
+ .trace-row{grid-template-columns:1fr;gap:10px}
+ .trace-stage small{display:inline;margin-right:10px}
+ .trace-stage{padding:0}
+ .trace-proof{display:block}.trace-proof .trace-tag{display:block;width:auto;margin-bottom:6px}
+ .frame-method ol{grid-template-columns:1fr;gap:0}
+}
+@media(max-width:620px){
+ .trace-select{gap:6px}.trace-select .frame-label{width:100%}.trace-select button{font-size:13px;padding:9px 10px}
+ .trace-row,.trace-heading,.trace-proof{padding:16px 13px}
+ .frame-guide .trace-chain{flex-wrap:wrap;column-gap:0;row-gap:5px}
+ .trace-chain svg{width:16px}.trace-node{font-size:12px;padding:8px 3px}
+ .stage1 .trace-chain{display:grid;grid-template-columns:1fr 24px 1fr;align-items:stretch}
+ .stage1 .trace-chain svg{justify-self:center}
+ .stage1 .trace-chain svg:nth-child(4){grid-column:3;transform:rotate(90deg)}
+ .stage1 .trace-chain :nth-child(5){grid-area:3/3}
+ .stage1 .trace-chain :nth-child(6){grid-area:3/2;transform:rotate(180deg)}
+ .stage1 .trace-chain :nth-child(7){grid-area:3/1}
+ .frame-guide details{padding-inline:14px}
+ .frame-guide p,.frame-guide .trace-row p{font-size:14px}
+ .frame-guide .frame-goal strong{display:block;margin:0}
+ .frame-guide h4{font-size:27px}
+}
