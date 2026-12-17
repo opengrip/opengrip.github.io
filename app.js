@@ -888,7 +888,7 @@
             <span>${esc(fmtShortDate(n.date))}</span>
             <span>${esc(n.topic_label)}</span>
           </div>
-          <div class="mini-note-title">${esc(n.title)}</div>
+          <div class="mini-note-title">${esc(edition(n).title)}</div>
           ${(n.chips && n.chips[0]) ? `<span class="mini-note-chip">${esc(n.chips[0])}</span>` : ''}
         </button>
       `).join('');
@@ -978,58 +978,675 @@
     }
   }
 
+  const noteCopy = new Map([
+ [
+  "Milestones 4 & 5 Verified Complete (26/40 Checks), Command-List Wrapper Removed, Dirty Slice 2 Batching & Boat/Water Transition Restored",
+  [
+   "milestones",
+   "Why the boat finally floated",
+   "The waves looked right, but the boat sat too low. Once the physics system got the water height again, the boat stayed afloat through the scene change.",
+   "The GPU generates the ocean surface. Restoring the readback gave CPU buoyancy calculations access to that result. The same build also recorded rendering commands directly through DirectX 12 and batched changes to a separate memory region called Slice 2."
+  ]
+ ],
+ [
+  "Milestones 1-3 Verified Complete (13/13 Checks): Unified 100 MiB Slice 4 GPU Resource, Zero Legacy Mirror Copies & Prepare-Once Texture Streaming",
+  [
+   "memory",
+   "One home for 100 MiB of graphics data",
+   "The game kept extra copies of the same data and spent time checking which one was current. We put that region in one place on the graphics card.",
+   "Slice 4 now uses a single GPU resource. CPU writers report the ranges they changed, leaving GPU-written data intact. The team also moved texture preparation out of the repeated upload path."
+  ]
+ ],
+ [
+  "Direct PC Draw Bypass Live (0 Crashes), Command-List Cut 10,500 -> 21 Calls & Sub-10ms CPU Prep",
+  [
+   "milestones",
+   "A shorter route from the game to the GPU",
+   "Hundreds of drawing instructions per frame could finally go straight to Windows. The processor spent less time preparing the scene.",
+   "The direct draw path records into ID3D12GraphicsCommandList7. The tracked command-list calls fell from 10,500 to 21, and CPU preparation fell below 10 ms in this test. Those counts refer to calls in the old path, not the number of objects drawn."
+  ]
+ ],
+ [
+  "Full-Res RT Reflections + DLSS-RR Preset F, 32-Shard PipelineLibrary, Static BLAS Compaction & Native Fence Hook",
+  [
+   "rt",
+   "Reflections at full resolution",
+   "We raised the resolution of reflections and changed how the game prepares lighting effects for reuse.",
+   "The build paired full-resolution reflections with DLSS Ray Reconstruction preset F. It also split the pipeline library into 32 parts and compacted static ray-tracing geometry to reduce its memory footprint."
+  ]
+ ],
+ [
+  "Shader Translator v24/v25 (LDG.E.128/LDS.128, Glass/SSR Exact Fdiv, Mesh Flicker & Wave32 Shadow Fold)",
+  [
+   "shaders",
+   "Why a math shortcut showed up in glass",
+   "A tiny difference in how a graphics chip divides numbers can change where a reflection lands. We used more precise math for glass and screen-space reflections.",
+   "Shader translator versions 24 and 25 restored exact floating-point division on sensitive paths. Other changes widened memory transfers to 128 bits and adjusted how shadow calculations divide work across 32 lanes."
+  ]
+ ],
+ [
+  "Layer 2 Memory & Texture Sync Major Progress, New All-Time PB (42.3 FPS / 25.3 1% Low / 63.4 Peak), Layer 3 Step 1 Shipped",
+  [
+   "perf",
+   "A memory cleanup removed a long pause",
+   "The renderer sometimes tried to track memory it had already given back. Stopping that wasted work removed a pause that could cost an entire frame.",
+   "Retired CPU-visible GPU addresses could trigger fresh tracking allocations. Blocking those allocations removed a reported 45 ms stall. This build averaged 42.3 FPS and recorded a 25.3 FPS 1% low."
+  ]
+ ],
+ [
+  "Native ReBAR pool_idx=1/2 Routing (-56% WATCH_TOP), WB Readback Fix, Lock-Free Textures & SYNC_SPLIT Barriers",
+  [
+   "memory",
+   "Fewer checks on memory the CPU can reach directly",
+   "The CPU can write some data straight into graphics memory. We changed where those writes land and how the CPU reads results back.",
+   "Two allocation pools moved to the direct ReBAR path. The WATCH_TOP measurement dropped 56%. Readback used cacheable memory, and split barriers separated the start and completion of GPU synchronization."
+  ]
+ ],
+ [
+  "New All-Time PB: 39.9 FPS Avg / 56.3 Peak / 23.0 1% Low (0 Crashes), Retired Legacy hw_rt (-9,687 Lines) & 5-Slice Native Memory",
+  [
+   "perf",
+   "How smooth was a 40 FPS run?",
+   "The average reached 39.9 FPS, but the slowest frames still felt different. The 1% low was 23 FPS, a better indication of the dips viewers could see.",
+   "The 1440p Ultra run used hardware ray tracing without frame generation. Median performance was 40.7 FPS and the fastest five-second window reached 56.3 FPS. The team also retired the older ray-tracing implementation."
+  ]
+ ],
+ [
+  "Batches 04-06 Verified: 256 MB Upload Pool, 17.3 FPS 1% Low, 98.6% HQ Tex @ 5 ms & 9.9 GB VRAM",
+  [
+   "memory",
+   "Giving incoming textures room to land",
+   "Textures need temporary space while they move to the graphics card. A reusable pool gave those transfers a predictable place to go.",
+   "This batch used a 256 MB upload pool. The test recorded 98.6% high-quality textures and 9.9 GB of video memory in use. The 1% low was 17.3 FPS."
+  ]
+ ],
+ [
+  "Batches 01-03 P0 Hardening: Layer 2 ReBAR Safety, Enhanced Barriers, IoRing & RT Bindless Fixes",
+  [
+   "memory",
+   "Keeping graphics memory valid until work finishes",
+   "A memory block could be handed back while the graphics card still needed it. We tightened the rules for when it was safe to reuse.",
+   "The first three stability batches addressed ReBAR resource lifetime, enhanced barriers, Windows I/O and ray-tracing resource bindings. These changes targeted incorrect reuse and ordering across the CPU and GPU."
+  ]
+ ],
+ [
+  "Direct Parallel Command Recording (native runtime config), Enhanced Buffer Barriers, 16T SMT & AVX2 vmovntdqa",
+  [
+   "milestones",
+   "Preparing a frame on several CPU threads",
+   "Different parts of the scene can be prepared at the same time. We enabled that path by default so more CPU threads could share the work.",
+   "Render workers recorded directly to DirectX 12 command lists. The configuration enabled 16 logical threads and used enhanced buffer barriers to order dependent operations."
+  ]
+ ],
+ [
+  "Layer 2 Zero-Copy GPU_UPLOAD ReBAR: DIRECT_BAR (512 MB), DIRECT_SLABS, Slice34 & STREAMED_CHUNKS",
+  [
+   "memory",
+   "Sending frequently changing data straight to the card",
+   "Some small updates took a detour through system memory. We started writing eligible updates directly into memory on the graphics card.",
+   "The GPU_UPLOAD path exposes a 512 MB allocation through Resizable BAR. Buffer allocation and release now track which ranges can use that path and which still need staging."
+  ]
+ ],
+ [
+  "Layer 1 Descriptor Tables 100% Complete, Async CS_Detile & 2 GB ReBAR VRAM Trim",
+  [
+   "milestones",
+   "Fitting the game’s resource directory onto the GPU",
+   "The renderer needs a directory that tells it where to find textures and buffers. We resized that directory to fit the graphics card’s limits.",
+   "The graphics heap layout went from 216 segments to 92. That put the descriptor tables inside the supported range. A separate compute pass started rearranging incoming texture data asynchronously."
+  ]
+ ],
+ [
+  "Integrated FrostIce 64/64 Strict Native DXR 1.1 RT (Hybrid Path B), Bindless VB/IB & +35% 1% Low Boost",
+  [
+   "rt",
+   "Ray tracing reads geometry directly",
+   "Light rays need to know which surfaces they hit. We gave the ray tracer direct access to the same triangles used to draw the scene.",
+   "The DXR 1.1 path fetched vertex and index buffers through bindless descriptors. All 64 checks in that test passed. Its reported 1% low improved by 35% against the comparison build."
+  ]
+ ],
+ [
+  "Major Translation Layer Cutover: Steps 1-4 Landed",
+  [
+   "milestones",
+   "Letting Windows use more of the CPU",
+   "The original scheduling rules restricted which cores could work on a frame. We lifted that restriction and moved more rendering tasks onto Windows.",
+   "The first four changes included removing a seven-core affinity mask and shifting DirectX 12 and ray-tracing work onto PC execution paths. Memory synchronization and shader work were still ongoing at this point."
+  ]
+ ],
+ [
+  "Hooked CoreEngine v9 FreeStreamingTextureMem (-1.26 GB title_tex), Static BLAS Slabs & Shader Root-Sig Compaction",
+  [
+   "memory",
+   "Releasing textures the game no longer needs",
+   "Old textures were taking up space that new scenes could use. Connecting the game’s release signal freed about 1.26 GB from the tracked texture allocation.",
+   "The renderer now responds to FreeStreamingTextureMem. This pass also compacted shader bindings and grouped static ray-tracing allocations into larger blocks."
+  ]
+ ],
+ [
+  "Deleted Entire native module (native runtime config, -1,983 Net Lines) & Bindless RT Root Constant Cut",
+  [
+   "milestones",
+   "Less code between a draw and the graphics card",
+   "We removed a redundant stage from the renderer. That made the path easier to follow when a scene drew incorrectly.",
+   "The change retired a layer of roughly 1,983 net lines and moved ray-tracing parameters into root constants. The line count describes code removed, not time saved per frame."
+  ]
+ ],
+ [
+  "Fixed 0x887A0006 GPU MMU Page Fault, AB-BA Water Deadlock, Wave64 Flicker & Deleted runtime module (-480L)",
+  [
+   "perf",
+   "Two systems were waiting on each other at the water",
+   "Water updates could freeze when two parts of the renderer each held a lock the other needed. We changed how they coordinate.",
+   "The deadlock involved the texture readback ticket table and the physical memory map. Separate fixes addressed a GPU page fault and flicker in calculations spanning 64 shader lanes."
+  ]
+ ],
+ [
+  "Deleted native module (-889L), native module + runtime module (-700L), native module (-401L) & 9800X3D 4/4/4 Workers",
+  [
+   "memory",
+   "Reusing scratch space instead of throwing it away",
+   "The texture converter kept shrinking its workspace and then asking for it back. We stopped that repeated allocation cycle.",
+   "The change targeted the scratch allocator used for GPU texture detiling. A 7,629-frame test recorded a steady average of 33.6 FPS and no errors."
+  ]
+ ],
+ [
+  "100% Deleted XboxBvhBuilder.dll via Native REHYDRATE_LEAVES_HLSL + Shipped Native ID3D12Fence",
+  [
+   "rt",
+   "Building the ray-tracing scene on PC",
+   "We removed a console-specific dependency that prepared scene geometry for ray tracing. The PC renderer could now take over that work.",
+   "A compute shader rebuilt the leaf records used by the geometry hierarchy. This change also introduced native DirectX 12 fences to signal when submitted work had finished."
+  ]
+ ],
+ [
+  "58% Native PC Milestone: 25 Live Native CoreEngine v9 Hooks (#3-#6), Offloaded Sweep & -482 MB RT VRAM Trim",
+  [
+   "milestones",
+   "Connecting the engine to Windows in more places",
+   "The game could hand more of its work directly to the PC renderer. One memory cleanup task also moved off the busiest thread.",
+   "This checkpoint recorded 25 active engine integration points. The memory sweep moved off the critical path, and the build reported a 482 MB reduction in RAM use."
+  ]
+ ],
+ [
+  "Restored 8 Normal-Priority DirectStorage Workers & 6 Ahead Workers for Full NVMe Streaming",
+  [
+   "perf",
+   "Keeping the SSD busy during scene changes",
+   "Fast storage only helps when the game asks for data early enough. We restored the workers that read and prepare textures ahead of the camera.",
+   "Eight DirectStorage workers handled file reads at normal priority. Six additional workers prepared textures in advance, separating disk access from the work needed before upload."
+  ]
+ ],
+ [
+  "Eliminated shadow.runtime module Write-Lock Convoys, Bake Drains & Thread Oversubscription",
+  [
+   "perf",
+   "Why adding more workers made the wait worse",
+   "Several CPU threads kept lining up to change the same records. We reduced the number of times they had to wait for exclusive access.",
+   "The lookup path now checks lock state before attempting a write. The team also removed unnecessary queue drains and reduced competition between worker threads."
+  ]
+ ],
+ [
+  "Eliminated 60 ms Workspace/Meta Alloc Churn, Cold-Start Streaming Pacing & warm --pack",
+  [
+   "perf",
+   "A 60 ms pause before the scene could draw",
+   "Repeated requests for temporary memory could stall more than three frames at 60 FPS. Reusing that space removed a large source of startup work.",
+   "The trace attributed about 60 ms to ray-tracing workspace and metadata allocation. This pass also adjusted cold-start streaming and prepared cached data before drawing."
+  ]
+ ],
+ [
+  "Clean Phase 4 Shader Cache, Permanent Window-Close Exit & Accurate HUD Shared Label",
+  [
+   "perf",
+   "A cleaner shutdown and a clearer memory meter",
+   "Closing the game could leave it running in the background. We fixed the exit path and clarified what the shared-memory number meant.",
+   "The process now exits when its window closes. The HUD distinguishes shared GPU memory from dedicated VRAM. Shared usage by itself cannot establish that the card ran out of memory."
+  ]
+ ],
+ [
+  "Blackwell BVH Slab Write Serialization, Guarded blas_table Patches & Shared-RAM Loose-Pin Cut",
+  [
+   "rt",
+   "Keeping ray-tracing updates from colliding",
+   "Two updates could try to write to the same chunk of graphics memory. We put those writes in order and protected the table that points to the geometry.",
+   "The Blackwell path serialized writes to shared BVH allocations and guarded changes to the live BLAS table. The build also reduced how much shared memory stayed pinned."
+  ]
+ ],
+ [
+  "Exact In-Flight TLAS Fence BLAS Retirement & Completed Workspace Reuse",
+  [
+   "rt",
+   "Keeping an object alive until its last reflection",
+   "An object can leave the camera’s view while the GPU is still tracing rays against it. We delayed recycling its memory until that work finished.",
+   "A top-level acceleration structure references geometry in lower-level structures. The renderer now holds those BLAS allocations until the GPU fence for the referencing TLAS work completes."
+  ]
+ ],
+ [
+  "51% Native PC: Exact HostList D3D12 GPU Fences, BLAS Compaction/Workspace Burst Caps & Gameplay-Only AVG FPS",
+  [
+   "memory",
+   "Replacing a timing guess with a completion signal",
+   "The renderer used to estimate when the GPU was done with a block of memory. Now it waits for a signal from the work that used it.",
+   "Per-command-list DirectX 12 fences replaced the submission watermark. The change covers ray-tracing workspaces and geometry that changes as a character moves."
+  ]
+ ],
+ [
+  "50% Native PC Milestone: DXR BLAS/TLAS GPU Fault Fix, Pillar 3B Streaming & Built-In NVIDIA Aftermath",
+  [
+   "perf",
+   "Getting evidence from a GPU crash",
+   "A frozen display gave us little to work with. We added a way to capture what the graphics card was doing when it stopped.",
+   "NVIDIA Aftermath now records GPU crash dumps and shader debug information. This build also addressed faults in the ray-tracing structures that organize individual objects and the wider scene."
+  ]
+ ],
+ [
+  "Stage 15 + Pillars 2A/3A: Win11 IoRing v3 QD=72, 5.6x Faster Sparse Copies & -85% Upload Allocs",
+  [
+   "memory",
+   "Moving small updates without copying the gaps",
+   "When only scattered pieces of a buffer changed, copying the whole range wasted time. The new path moved those pieces more efficiently.",
+   "Sparse copies ran 5.6 times faster in this comparison, and upload allocations fell 85%. Separately, Windows I/O Ring handled asynchronous reads at a queue depth of 72."
+  ]
+ ],
+ [
+  "Gripped.exe Stages 1-14: Native CoreEngine v9 Hooks, GPU Compute Detiler, 0/3,782 Faulted Shaders",
+  [
+   "shaders",
+   "The GPU takes over texture rearrangement",
+   "The game stores pixels in an order designed for console hardware. The graphics card began rearranging them into a form the PC renderer could use.",
+   "A compute pass handled detiling. The team also connected the engine’s descriptor-table updates and recorded zero shader faults in the 3,782 shaders checked."
+  ]
+ ],
+ [
+  "Wave 84 Clean (37.8 Peak, 65.3% TEX): Next Up Nsight MCP Profiling, DLSS-RR, & GPU Compute Detile",
+  [
+   "perf",
+   "Ten clean runs made room for deeper profiling",
+   "After ten runs without a crash, the next question was where the time went on each frame.",
+   "The series peaked around 38 FPS. The next investigation covered Nsight profiling, ray reconstruction and GPU texture conversion. Those items were planned work at this checkpoint."
+  ]
+ ],
+ [
+  "2-Phase Concurrent Batched TLAS Builder, Lock-Free Heap Tracking, & Nsight Graphics 2026 MCP Live",
+  [
+   "rt",
+   "Building the ray-tracing scene in batches",
+   "Instead of assembling the scene one piece at a time, workers could prepare groups of objects together.",
+   "The two-phase TLAS builder prepared batches concurrently. Three full runs averaged 20.7–22.2 FPS, with no graphics driver resets recorded."
+  ]
+ ],
+ [
+  "22.6 Full Loop Avg / 37.9 Peak FPS (Beating Full Loop Wave 44), Async ListSummary & Merged Refresh Spans",
+  [
+   "perf",
+   "Measuring the whole trip through the scene",
+   "A fast opening can hide a slow finish. We started comparing the full sequence alongside the fastest moments.",
+   "The full run averaged 22.6 FPS and peaked at 37.9. The build moved command-list summaries off the main path and combined repeated refresh work."
+  ]
+ ],
+ [
+  "NVIDIA 1M Descriptor Dynamic-Zone Hang Fix (USER_TITLE_VIEWS), Ahead Pressure Trim & +13.4% Boat Gain",
+  [
+   "perf",
+   "A limit on resource entries could freeze the game",
+   "The game requested more texture and buffer references than the graphics card’s table could hold. We limited the space reserved for those references.",
+   "The shader-visible descriptor heap was constrained to NVIDIA’s one-million-entry limit. The boat segment also ran 13.4% faster in the recorded comparison."
+  ]
+ ],
+ [
+  "CPU Translation Overhead Stripped: 100% GPU Bound (0.0 ms Idle), 22.4 FPS Interiors, 14.6 FPS Boat",
+  [
+   "perf",
+   "Why the boat ran slower than indoor scenes",
+   "Once the CPU kept the GPU supplied with work, the outdoor view still took longer to draw. That gave us a reason to look at the graphics workload.",
+   "The trace reported 0.0 ms of GPU idle time in the measured interval. Interiors reached 22.4 FPS and the boat scene reached 14.6 FPS. The idle figure describes that capture only."
+  ]
+ ],
+ [
+  "+65% to +80% Open-World Boat FPS + 1.8 GB VRAM Saved & Free RAM Doubled",
+  [
+   "perf",
+   "The coastline climbed out of single-digit FPS",
+   "The late boat scene rose from 7.7 FPS to between 12.6 and 13.8 FPS. It was still slow, but the improvement held in the demanding part of the run.",
+   "Frame time fell from about 130 ms to 72–79 ms. The comparison also reported 1.8 GB less VRAM use. The capture tool was taking two screenshots per second."
+  ]
+ ],
+ [
+  "19 More Ocean/FFT Shaders Folded (62 -> 81), Mangrove Foliage Fixed, & Heavy Diagnostics F3 Banner",
+  [
+   "shaders",
+   "More ocean effects and a fix for mangrove leaves",
+   "We updated another group of water effects and corrected how foliage appeared along the shore.",
+   "The count of converted ocean and wave-simulation shaders rose from 62 to 81. A new F3 indicator also identified runs where expensive diagnostics could affect performance."
+  ]
+ ],
+ [
+  "7,594-Frame Flight Recorder Audit: 7 Broken Hookups, 5 Barrierless Water Shaders & 28.55 ms Compute Spike",
+  [
+   "shaders",
+   "Following a water glitch across 7,594 frames",
+   "Water effects rely on earlier calculations finishing in the right order. A frame-by-frame trace found several places where that order was uncertain.",
+   "The capture flagged seven integration issues, including five water shaders without the expected synchronization barriers. These were findings to investigate, not seven confirmed visual fixes."
+  ]
+ ],
+ [
+  "Character Intro Hair Fixed (#4567) + Hard Telemetry Proof on RT_DIR_SHADOWS=3 & RT_GI=2",
+  [
+   "shaders",
+   "What made black hair float in the intro",
+   "A shortcut in the shader compiler changed how the opening shot drew hair. Undoing that shortcut removed the floating black artifact in the test.",
+   "The team reverted an optimization that simplified integer shifts and masks. That isolated the intro artifact. Hair motion during later camera cuts is a separate test case."
+  ]
+ ],
+ [
+  "Beach Sand Fixed (#996 + #1183), Bake Settle (#1912), & Neutral Stand-Ins (#3780) Across 5,004+ Frames",
+  [
+   "shaders",
+   "Getting the sand back on the beach",
+   "Parts of the shoreline rendered solid black. We changed when small textures became available to the terrain renderer.",
+   "The fix applied immediate host copies to eligible textures up to 1 MiB that were written through unordered access views. The team updated both batched and individual uploads."
+  ]
+ ],
+ [
+  "Present Pacing (#4635), Wave64 Folding (native module), Offline 4,215-PSO Warming, & Bitwise NaN Scrub",
+  [
+   "perf",
+   "Making the first few seconds smoother",
+   "Some early frames arrived unevenly while the game prepared graphics effects. We adjusted the timing and built more effects before the scene started.",
+   "The offline warmup covered 4,215 pipeline states. This build also changed presentation pacing and the conversion of 64-lane shader work for the PC GPU."
+  ]
+ ],
+ [
+  "Async Submit (-10x send), -24% HW RT CPU, Indoor Eyes Fixed (CS_RayMiss), & Water Tile Slots",
+  [
+   "rt",
+   "Bringing back eyes in indoor lighting",
+   "A missing lighting result made eyes look wrong indoors. We fixed that path and reduced the CPU work needed for ray tracing.",
+   "The visual fix involved CS_RayMiss. A separate cache for geometry preparation cut the measured CPU cost from 10.62 ms to 8.12 ms. That saving applies to this stage alone."
+  ]
+ ],
+ [
+  "Ported #583 BufferStates UAV->Read Transitions + Fixed 3 P0 native module DXR Hazards",
+  [
+   "rt",
+   "Making writes finish before the next effect reads them",
+   "A lighting effect could start reading a buffer before the previous effect finished changing it. We corrected the handoff between those two operations.",
+   "The renderer now transitions affected buffers from unordered writes to shader reads. The review also found three high-priority synchronization issues in the DirectX ray-tracing path."
+  ]
+ ],
+ [
+  "Broke 30 FPS Barrier: 33.1 FPS Avg / 38.5 Median / 44.3 Peak / 10.8 GB VRAM (0 Crashes, No FG)",
+  [
+   "perf",
+   "A test run averaged more than 30 FPS",
+   "One run averaged 33.1 FPS without generating extra frames. The median was higher, which tells us slower stretches pulled the average down.",
+   "The run recorded a 38.5 FPS median, 44.3 FPS peak and 10.8 GB of VRAM use. The graphics settings included ray-traced reflections and shadows. These numbers describe one build and scene sequence."
+  ]
+ ],
+ [
+  "Lean 1080p WGC OBS (+2.7 FPS), DX12 Game Capture D3D11on12 Diagnosis, & 5x Lighter F3 Graph HUD",
+  [
+   "perf",
+   "How much did streaming cost the game?",
+   "The way OBS captured the picture affected the game itself. Switching capture methods recovered 2.7 FPS in this comparison.",
+   "The original capture path introduced D3D11-on-12 work into the renderer. The test used 1080p Windows Graphics Capture and reduced the cost of drawing the F3 performance graph."
+  ]
+ ],
+ [
+  "Killed WDDM VRAM Cliff + 174 MB Chunk Skip + Clean Foliage Baseline",
+  [
+   "memory",
+   "Keeping enough space free on the graphics card",
+   "Once video memory filled up, Windows could move data into slower system memory. We left more headroom to avoid that sudden slowdown.",
+   "The tested configuration kept usage below 85% of the video memory budget, around 10.8–12 GB. The team also skipped a redundant 174 MB transfer."
+  ]
+ ],
+ [
+  "8x Faster card_before (27.7 -> 2.3 ms), 32.0 FPS Light Scenes, and Isolated Both Remaining Stalls",
+  [
+   "perf",
+   "One preparation step fell from 27.7 to 2.3 ms",
+   "We found a part of frame preparation that repeatedly checked the same data. Remembering which ranges were already handled cut most of that work.",
+   "The measured card_before stage fell to 2.3 ms. A separate range cache skipped 60–450 MB of repeated reads per frame. Other stages still contributed to total frame time."
+  ]
+ ],
+ [
+  "Legacy Wave 7 0x887A0006 GPU Hang Permanently Killed via native module Heap Retirement Fix",
+  [
+   "memory",
+   "A GPU hang traced to memory released too early",
+   "Windows sometimes stopped the graphics task because the card was still using memory the renderer had retired.",
+   "The fix changed when the renderer releases a DirectX 12 heap. The failure appeared as DXGI_ERROR_DEVICE_HUNG, code 0x887A0006. A clean run covers this failure path only."
+  ]
+ ],
+ [
+  "Fixed Shared 32 MiB RTAS Slab Pool Bug, TLAS Slab Leak, and Measured Refit Decay",
+  [
+   "rt",
+   "Two objects could overwrite the same geometry",
+   "The allocator accidentally offered a block of memory that another object was still using. A new allocation could overwrite the first object’s triangles.",
+   "The pool now checks a resource’s actual width against its expected capacity before reuse. A separate change stopped temporary scene-building data from keeping retired 32 MiB blocks alive."
+  ]
+ ],
+ [
+  "High RTGI=2, BVH Radius Tuning, Native Reflex Frame Pacing & Coherent Flag Readback Cut",
+  [
+   "rt",
+   "How far should rays look for objects?",
+   "We planned a test of how much distant geometry the renderer needs to keep for indirect lighting and how quickly a frame responds to input.",
+   "The proposed comparison paired high ray-traced global illumination with a scene radius of 450 and NVIDIA Reflex timing markers. This entry records a test plan."
+  ]
+ ],
+ [
+  "Killed 0x887A0006 GPU Hang + New Ultra RT Records: 21.6 City / 19.6 Dense City (+14% vs Stock) / 37.2 Peak",
+  [
+   "rt",
+   "A missing resource reference could stop the GPU",
+   "A cleanup task removed a reference to geometry that the graphics card still needed. Fixing the timing let us test dense city scenes again.",
+   "The cleanup pass had cleared a live resource descriptor. Following the fix, the Ultra ray-tracing test recorded 21.6 FPS in the city and 19.6 FPS in the denser section."
+  ]
+ ],
+ [
+  "Non-Coherent GPU Memory Flag Discovery (6.27 GB Copy-Back Elimination)",
+  [
+   "memory",
+   "Which data actually needs to come back from the GPU?",
+   "We found a large pool of graphics data that the CPU rarely needs to read. Copying everything back was wasting bandwidth.",
+   "The allocation review distinguished CPU-coherent memory, write-combined uploads and GPU read/write storage. The last group accounted for 6,276 MB and became the target for selective readback."
+  ]
+ ],
+ [
+  "New All-Time PB: 25.8 FPS Opening / 29.9 Light / 20.5 City (+61%) / 36.3 Peak / 85% GPU Busy",
+  [
+   "perf",
+   "The opening and the city tell different stories",
+   "The same build reached 25.8 FPS in the opening and 20.5 FPS in the city. Recording both made the cost of the busier scene visible.",
+   "The Ultra ray-tracing run used no frame generation. Changes included skipping unnecessary readbacks, trimming 370 MB of workspace and checking for unused video memory once per second."
+  ]
+ ],
+ [
+  "BVH=3 Stability, 100% HW RT (21 Dispatches/Frame), and Engineering Guides Published",
+  [
+   "rt",
+   "Checking that rays really ran on the graphics card",
+   "We counted how often the game sent ray-tracing work to hardware and checked whether it fell back to software.",
+   "The capture averaged 21 hardware ray-tracing dispatches and 3.38 ms of CPU preparation per frame. The software geometry traversal counter stayed at zero."
+  ]
+ ],
+ [
+  "Unified Memory Part 5 of 5: 4 KiB Sub-Page Tracking on 174 MB Shared Heap",
+  [
+   "memory",
+   "Copying a smaller piece when only a few bytes change",
+   "One small edit could trigger a much larger transfer. The next test narrowed the area the renderer checks for changes.",
+   "The proposal divided 64 KiB blocks into 4 KiB pages in a 174 MB shared heap. The finer tracking was intended to reduce unnecessary comparisons and readbacks."
+  ]
+ ],
+ [
+  "Parts 3 & 4 Live: 2.2 GB Direct ReBAR Arena + Whole-Page Read Trap v2 + 1.00x Speed Proof",
+  [
+   "memory",
+   "Writing directly into a 2.2 GB graphics buffer",
+   "We moved a large upload area onto the graphics card and tested where direct writes saved work. The first timing comparison came out about even.",
+   "The CPU mapped 2,199 MB of video memory through Resizable BAR. The second read-tracking test was limited to page-aligned buffers at least 64 KiB in size."
+  ]
+ ],
+ [
+  "Cold Freeze v2 Cuts watch_ask -42.6% + Read Trap v1 Page Sharing Diagnosis",
+  [
+   "memory",
+   "Skipping memory that stayed unchanged",
+   "Thousands of memory blocks stayed the same between frames. Checking them again was taking time away from drawing the scene.",
+   "The renderer skipped 2,655 unchanged blocks. Time in the Windows GetWriteWatch query fell from 6.1 to 3.5 ms per frame, a 42.6% reduction for that query."
+  ]
+ ],
+ [
+  "R16_TYPELESS Decoder Rescued 414.9 Million Live Dynamic RT Triangles",
+  [
+   "rt",
+   "Recovering missing geometry in reflections",
+   "The ray tracer misread one way the game stores triangles. Decoding those records correctly brought hundreds of millions of triangle references back into the test.",
+   "The affected path used compressed 16-bit index data. The capture reported 414.9 million dynamic triangle references across the run. That figure counts work over time, not unique triangles in one frame."
+  ]
+ ],
+ [
+  "Wave 4D Hits 23.6 FPS Avg (+505% / 6.1x Since Day 1) Across 130 Verified Logs",
+  [
+   "perf",
+   "Tracking the climb from 3.9 to 23.6 FPS",
+   "We put the performance history on stream so viewers could follow progress beyond a single good run.",
+   "The chart drew from 130 logs without frame generation. The earliest software-based geometry test averaged 3.9 FPS. Wave 4D averaged 23.6 FPS after several changes to the renderer."
+  ]
+ ],
+ [
+  "Direct 256B Linear GPU RT Slabs + 16-Slot Workspace Ring",
+  [
+   "rt",
+   "Giving many meshes one shared workspace",
+   "Creating a separate graphics allocation for each mesh cost several milliseconds a frame. We grouped the work into larger blocks and reused the temporary space.",
+   "The earlier path spent 6.7–10.4 ms per frame creating heaps and updating residency priorities. The new layout used 256-byte alignment and a ring of 16 workspaces."
+  ]
+ ],
+ [
+  "ReBAR GDDR7 CBV Scratch Cuts GPU Wait -28.2% & Worst Spike -76.8%",
+  [
+   "memory",
+   "Moving frequently read settings closer to the GPU",
+   "The card repeatedly reads small blocks of scene settings. Storing them in video memory reduced how long it waited for those values.",
+   "Constant-buffer scratch data moved from system RAM to CPU-visible GDDR7 on an RTX 5080. The measured GPU wait fell 28% and the worst spike fell 76%."
+  ]
+ ],
+ [
+  "300 Mesh Shaders Validated + Standalone NVIDIA RT Guide Published",
+  [
+   "shaders",
+   "Checking 300 ways to draw a mesh",
+   "We ran the geometry programs through two different renderers to catch problems before they reached the game.",
+   "All 300 mesh shader validation cases passed on the RTX 5080 and the Windows software reference renderer, WARP. These tests checked shader validity. They did not check every scene for visual defects."
+  ]
+ ],
+ [
+  "Reference Native PC DX12 Breakdown & Lessons for Gripped.exe",
+  [
+   "milestones",
+   "What an established PC renderer taught us",
+   "We compared how another PC engine loads assets, schedules graphics work and manages frame timing. That gave us a reference for our own design.",
+   "The review covered the DirectX 12 Agility SDK, Streamline, DLSS, Reflex and DirectStorage. These were features of the reference implementation, not a list of completed OpenGrip features."
+  ]
+ ],
+ [
+  "All 26 HW RT Shaders Verified Compiled (0 Misses, 0% SW BVH)",
+  [
+   "rt",
+   "All 26 ray-tracing programs compiled",
+   "Every ray-tracing program we had identified at this stage could run through the PC shader compiler. That gave us a starting point for checking the actual lighting.",
+   "All 26 programs compiled into DirectX 12 shader binaries. Compilation establishes that the GPU can accept the code. Correct lighting still depends on the inputs, geometry and execution order."
+  ]
+ ],
+ [
+  "Wave64 vs. Wave32 Lane Width & 32 KiB LDS Spill",
+  [
+   "shaders",
+   "Why a group of 64 threads had to work in pairs",
+   "Some graphics programs expect 64 workers to exchange values at once. On the test GPU, groups of 32 had to coordinate to produce the same result.",
+   "The affected Wave64 shaders used cross-lane operations and shared memory. Converting them to Wave32 required preserving those exchanges and staying within the shared-memory limit for each thread group."
+  ]
+ ]
+]);
+  const topics = {milestones:'DirectX 12', memory:'Memory', perf:'Performance', rt:'Ray tracing', shaders:'Shaders'};
+  let developerView = false;
+  let lastNotesKey = '';
+  const originalOpen = new Set();
+  const closedNotes = new Set();
+  function edition(n) {
+    const copy = noteCopy.get(n.title);
+    if (!copy) return {topic:n.topic, title:n.title, intro:n.bullets?.[0] || '', tech:n.bullets?.slice(1).join(' ') || ''};
+    const [topic,title,intro,tech] = copy;
+    return {topic,title,intro,tech};
+  }
+
   function renderDevNotesList(allNotes) {
     const wrap = document.getElementById('devnotes-timeline');
-    const cntEl = document.getElementById('devnotes-count-txt');
-    const toggleBtn = document.getElementById('toggle-all-notes-btn');
+    const count = document.getElementById('devnotes-count-txt');
+    const toggle = document.getElementById('toggle-all-notes-btn');
     if (!wrap) return;
-
     const q = dnQuery.trim().toLowerCase();
-    const filtered = (allNotes || []).filter((n) => {
-      if (dnTopic !== 'all' && n.topic !== dnTopic) return false;
-      if (!q) return true;
-      const hay = `${n.date} ${n.title} ${n.category} ${(n.bullets || []).join(' ')}`.toLowerCase();
-      return hay.includes(q);
+    const filtered = allNotes.filter(n => {
+      const e = edition(n);
+      if (dnTopic !== 'all' && dnTopic !== e.topic) return false;
+      const hay = [n.date,fmtShortDate(n.date),n.title,n.category,topics[e.topic],e.title,e.intro,e.tech,...(n.bullets || [])].join(' ').toLowerCase();
+      return !q || q.split(/\s+/).every(word => hay.includes(word));
     });
-
-    const isFiltered = q.length > 0 || dnTopic !== 'all';
-    const vis = (showAllNotes || isFiltered) ? filtered : filtered.slice(0, 4);
-
-    if (!vis.length) {
-      wrap.innerHTML = `<div class="subsys-card" style="text-align:center;color:var(--ink-muted)">No dev notes matched "${esc(dnQuery)}".</div>`;
-    } else {
-      wrap.innerHTML = vis.map((n) => {
-        const bullets = Array.isArray(n.bullets) ? n.bullets : [];
-        const isExp = expandedNoteIds.has(n.id) || q.length > 0;
-        const shown = isExp ? bullets : bullets.slice(0, 3);
-        const hiddenCnt = bullets.length - shown.length;
-        return `
-          <article class="note-entry">
-            <div>
-              <span class="note-date">${esc(fmtShortDate(n.date))}</span>
-              <span class="note-topic ${esc(n.topic)}">${esc(n.topic_label)}</span>
+    const limit = dnTopic === 'all' && !q && !showAllNotes;
+    const vis = limit ? filtered.slice(0,4) : filtered;
+    const key = JSON.stringify([vis,developerView,dnTopic,q,showAllNotes,allNotes.length]);
+    if (key === lastNotesKey) return;
+    lastNotesKey = key;
+    count.textContent = vis.length + ' of ' + filtered.length + (filtered.length === 1 ? ' note' : ' notes');
+    toggle.style.display = !q && dnTopic === 'all' && filtered.length > 4 ? 'inline-flex' : 'none';
+    toggle.textContent = showAllNotes ? 'Show latest four' : 'All ' + filtered.length + ' notes';
+    wrap.innerHTML = vis.map(n => {
+      const {topic,title,intro,tech} = edition(n);
+      const open = developerView ? !closedNotes.has(n.id) : expandedNoteIds.has(n.id);
+      const id = esc(n.id);
+      const words = q.split(/\s+/).filter(Boolean);
+      const visible = [title,intro,topics[topic],n.date,fmtShortDate(n.date)].join(' ').toLowerCase();
+      const deep = words.some(w => !visible.includes(w));
+      const logHit = deep && words.some(w => !(visible+' '+tech.toLowerCase()).includes(w));
+      return `<article class="journal" data-topic="${esc(topic)}" data-entry="${id}">
+        <div class="journal-meta"><time datetime="${esc(n.date)}">${esc(fmtShortDate(n.date))}</time>
+          <span>${esc(topics[topic] || n.topic_label)}</span></div>
+        <div class="journal-body">
+          <h4>${esc(title)}</h4>
+          <p>${esc(intro)}</p>
+          <details class="journal-tech" ${open||deep?'open':''}>
+            <summary><span aria-hidden="true">&lt;/&gt;</span> Technical breakdown</summary>
+            <div class="journal-inset">
+              <p>${esc(tech)}</p>
+              <details class="journal-source" ${originalOpen.has(n.id)||logHit?'open':''}>
+                <summary>Original dev log</summary>
+                <strong>${esc(n.title)}</strong>
+                <ul>${(n.bullets||[]).map(b=>'<li>'+esc(b)+'</li>').join('')}</ul>
+              </details>
             </div>
-            <div>
-              <h5 class="note-title">${esc(n.title)}</h5>
-              ${(n.chips && n.chips.length) ? `<div class="note-chips">${n.chips.map((c) => `<span class="metric-chip">${esc(c)}</span>`).join('')}</div>` : ''}
-              <ul class="note-bullets">${shown.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
-              ${bullets.length > 3 ? `<button type="button" class="note-more-btn" data-toggle-note="${esc(n.id)}">${isExp ? 'Collapse −' : `Read +${hiddenCnt} more point${hiddenCnt === 1 ? '' : 's'} +`}</button>` : ''}
-            </div>
-          </article>
-        `;
-      }).join('');
-    }
-
-    if (cntEl) cntEl.textContent = `Showing ${vis.length} of ${filtered.length} verified engineering entries`;
-    if (toggleBtn) {
-      if (isFiltered || filtered.length <= 4) {
-        toggleBtn.style.display = 'none';
-      } else {
-        toggleBtn.style.display = 'inline-flex';
-        toggleBtn.textContent = showAllNotes ? 'Show latest 4' : `Show All (${filtered.length})`;
-      }
-    }
+          </details>
+        </div>
+      </article>`;
+    }).join('') || '<div class="journal-empty">No matching notes. <button type="button" data-reset-notes>Clear filters</button></div>';
   }
+
+  function resetNotes() {
+    dnTopic='all'; dnQuery='';
+    document.getElementById('devnotes-search').value='';
+    document.querySelectorAll('[data-dn-topic]').forEach(b=>{
+      const on=b.dataset.dnTopic==='all';
+      b.classList.toggle('active',on);
+      b.setAttribute('aria-pressed',String(on));
+    });
+    lastNotesKey='';
+  }
+
 
   /* ========================================================================
      6. HYDRATE LIVE DATA PAYLOAD
@@ -1235,6 +1852,30 @@
     });
 
     const dnSearch = document.getElementById('devnotes-search');
+    const list = document.getElementById('devnotes-timeline');
+    list.addEventListener('toggle', e=>{
+      const entry=e.target.closest('[data-entry]');
+      if (!entry || !list.contains(entry) || dnQuery.trim()) return;
+      const source=e.target.classList.contains('journal-source');
+      const set=source ? originalOpen : developerView ? closedNotes : expandedNoteIds;
+      const save=!source && developerView ? !e.target.open : e.target.open;
+      if(save)set.add(entry.dataset.entry);
+      else set.delete(entry.dataset.entry);
+    },true);
+    list.addEventListener('click',e=>{
+      if(e.target.closest('[data-reset-notes]')){
+        resetNotes();renderDevNotesList(STATE.engineering.notes);dnSearch.focus();
+      }
+    });
+    document.querySelectorAll('[data-reading]').forEach(btn=>btn.addEventListener('click',()=>{
+      developerView=btn.dataset.reading==='tech';
+      expandedNoteIds.clear();closedNotes.clear();originalOpen.clear();lastNotesKey='';
+      document.querySelectorAll('[data-reading]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+      if(STATE?.engineering)renderDevNotesList(STATE.engineering.notes);
+    }));
+    document.querySelectorAll('[data-dn-topic]').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('active'))));
+
+
     if (dnSearch) {
       dnSearch.addEventListener('input', () => {
         dnQuery = dnSearch.value;
@@ -1244,7 +1885,7 @@
     document.querySelectorAll('[data-dn-topic]').forEach((btn) => {
       btn.addEventListener('click', () => {
         dnTopic = btn.getAttribute('data-dn-topic') || 'all';
-        document.querySelectorAll('[data-dn-topic]').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('[data-dn-topic]').forEach((b) => { b.classList.toggle('active', b === btn); b.setAttribute('aria-pressed',String(b===btn)); });
         if (STATE && STATE.engineering) renderDevNotesList(STATE.engineering.notes || []);
       });
     });
@@ -1266,16 +1907,8 @@
       const noteCard = e.target.closest('[data-open-archive-note]');
       if (noteCard) {
         const nid = noteCard.getAttribute('data-open-archive-note');
-        if (nid) expandedNoteIds.add(nid);
+        resetNotes(); if (nid) { expandedNoteIds.add(nid);closedNotes.delete(nid); }
         openProjectLibrary('notes');
-        if (STATE && STATE.engineering) renderDevNotesList(STATE.engineering.notes || []);
-        return;
-      }
-      const moreBtn = e.target.closest('[data-toggle-note]');
-      if (moreBtn) {
-        const nid = moreBtn.getAttribute('data-toggle-note');
-        if (expandedNoteIds.has(nid)) expandedNoteIds.delete(nid);
-        else expandedNoteIds.add(nid);
         if (STATE && STATE.engineering) renderDevNotesList(STATE.engineering.notes || []);
         return;
       }
