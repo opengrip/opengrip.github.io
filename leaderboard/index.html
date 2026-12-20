@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta content="noindex,nofollow,noarchive" name="robots"/>
+<meta content="no-referrer" name="referrer"/>
+<meta content="default-src 'self'; connect-src 'self' https://raw.githubusercontent.com/opengrip/opengrip.github.io/community-live/; img-src 'self' data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'" http-equiv="Content-Security-Policy"/>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Marble leaderboard · OpenGrip</title>
+<meta content="Play one placement match to appear here. Finish five to earn a rank. Select a racer to see their season record." name="description"/>
+<meta content="#07080e" name="theme-color"/>
+<link href="/assets/emblem.png" rel="icon" type="image/png"/>
+<link href="/styles.css?v=arena16" rel="stylesheet"/>
+<link href="/arena-update.css?v=arena16" rel="stylesheet"/>
+</head>
+<body data-page="leaderboard">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div aria-hidden="true" class="scroll-progress-track">
+<div class="scroll-progress-bar" id="scroll-progress-bar"></div>
+</div>
+<header class="site-header">
+<div class="shell nav-bar">
+<a aria-label="OpenGrip Home" class="brand-lockup" href="/">
+<img alt="OpenGrip emblem" class="brand-crest" height="36" src="/assets/emblem.png" width="36"/>
+<span class="brand-wordmark">
+<span class="brand-title">OPENGRIP</span>
+</span>
+</a>
+<nav aria-label="Primary navigation" class="nav-links"><a class="nav-link" href="/dev/">Dev notes</a><a aria-current="page" class="nav-link" href="/leaderboard/">Leaderboard</a></nav>
+<div class="nav-actions"><a class="nav-link og-rumble" href="https://rumble.com/user/opengrip" rel="noopener noreferrer" target="_blank">Rumble <span aria-hidden="true">↗</span></a><a class="btn btn-primary btn-sm" href="/support/">How to Support</a></div>
+</div>
+<nav aria-label="Mobile navigation" class="mobile-nav"><a class="nav-link" href="/dev/">Dev notes</a><a aria-current="page" class="nav-link" href="/leaderboard/">Leaderboard</a><a class="nav-link og-rumble" href="https://rumble.com/user/opengrip" rel="noopener noreferrer" target="_blank">Rumble <span aria-hidden="true">↗</span></a></nav>
+</header>
+<main id="main-content"><section class="shell og-standalone"><div class="og-page-head"><span class="eyebrow">Marbles Arena · Season 1</span>
+<h1>Marble leaderboard</h1><p>Play one placement match to appear here. Finish five to earn a rank. Select a racer to see their season record.</p></div><div class="og-season"><div><b class="tabular" data-season="total_players">—</b><span>Players</span></div><div><b class="tabular" data-season="qualified_players">—</b><span>Ranked</span></div><div><b class="tabular" data-season="total_player_matches">—</b><span>Player entries</span></div><div><b class="tabular" data-season="total_kos">—</b><span>Knockouts</span></div></div><div aria-label="Top 3 ranked players" class="podium-strip reveal-item" id="podium-grid"></div><section class="og-inline" id="leaderboard">
+<h2 class="sub-h2">Competitors</h2>
+<div class="og-data-line"><span data-standings-time="">Connecting to standings…</span><span>Verified Rumble handles appear here. Type <code>!anon</code> to use an alias, <code>!privacy hide</code> to opt out, or <code>!privacy public</code> to return. Changes may take a few minutes.</span></div><div class="ladder-shell reveal-item">
+<div class="ladder-controls">
+<div class="search-wrap">
+<label class="sr-only" for="ladder-search">Search ranked players</label>
+<input autocomplete="off" class="clean-input" id="ladder-search" placeholder="Search all ranked competitors..." type="search"/>
+</div>
+<div class="sort-wrap">
+<label class="sr-only" for="ladder-sort">Sort ladder by</label>
+<select class="clean-select" id="ladder-sort">
+<option value="mmr">Sort: SR Rating</option>
+<option value="wins">Sort: Wins</option>
+<option value="podiums">Sort: Podiums</option>
+<option value="kos">Sort: KOs</option>
+<option value="coins">Sort: Grip Coins</option>
+<option value="races">Sort: Matches</option>
+</select>
+</div>
+<div aria-label="Filter ranked ladder" class="filter-row" role="group">
+<button aria-pressed="true" class="pill-btn active" data-tier-filter="all" type="button">All</button>
+<button aria-pressed="false" class="pill-btn" data-tier-filter="founders" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 2 21 9 12 22 3 9Z M3 9H21 M12 2 8 9 12 22 16 9Z"></path></svg>Founders</button>
+<button aria-pressed="false" class="pill-btn" data-tier-filter="top10" type="button">Top 10</button>
+<button aria-pressed="false" class="pill-btn" data-tier-filter="CHAMP" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M3 6 8 10 12 3 16 10 21 6 18 17H6Z M6 21H18"></path></svg>Champion</button>
+<button aria-pressed="false" class="pill-btn" data-tier-filter="GM" type="button">Grandmaster</button>
+<button aria-pressed="false" class="pill-btn" data-tier-filter="MAST" type="button">Master</button>
+<button aria-pressed="false" class="pill-btn" data-tier-filter="DIA" type="button">Diamond</button>
+<button aria-pressed="false" class="pill-btn" data-tier-filter="PLAT" type="button">Platinum</button>
+<button aria-pressed="false" class="pill-btn" data-tier-filter="GOLD" type="button">Gold</button>
+<button aria-pressed="false" class="pill-btn" data-tier-filter="SILV" type="button">Silver</button>
+<button aria-pressed="false" class="pill-btn" data-tier-filter="BRZ" type="button">Bronze</button>
+<button aria-pressed="false" class="pill-btn" data-tier-filter="UNR" type="button">Placement</button>
+</div>
+</div>
+<div class="table-wrap">
+<table aria-label="OpenGrip Marbles Seasonal SR Leaderboard" class="clean-table">
+<thead>
+<tr>
+<th scope="col">#</th>
+<th scope="col">Player</th>
+<th scope="col">Division</th>
+<th class="num" scope="col">SR</th>
+<th class="num" scope="col">Matches</th>
+<th class="num" scope="col">Wins</th>
+<th class="num" scope="col">Podiums</th>
+<th class="num" scope="col">KOs</th>
+<th class="num" scope="col">Coins</th>
+</tr>
+</thead>
+<tbody id="ladder-tbody"></tbody>
+</table>
+</div>
+<div class="table-footer">
+<span aria-live="polite" class="meta-k" id="ladder-count-txt">Loading ranked ladder...</span>
+<button class="btn btn-ghost btn-sm" id="toggle-all-ladder-btn" type="button">Show Full Roster</button>
+</div>
+</div>
+</section><section class="season-rules"><h2 class="sub-h2">Season 1 · How to climb the ladder</h2>
+<p>Start at 1,500 SR. Finish five games to earn a division. Equal scores share a rank. Division 1 is the highest in each tier.</p>
+<div id="tier-guide"></div>
+<p>Your best tier each month sets your Grip Coin bonus. Promotion pays the difference immediately. After seven inactive days, ratings above Diamond 5 lose 10 SR per full day down to Diamond 5.</p>
+</section></section></main>
+<footer class="site-footer">
+<div class="shell footer-row">
+<div class="footer-brand">
+<img alt="OpenGrip logo" height="24" src="/assets/emblem.png" style="border-radius:6px" width="24"/>
+<span><strong>OPENGRIP</strong> · 24/7 Live Community &amp; Native PC Porting Studio</span>
+</div>
+<div class="footer-links"><a href="/">Stream</a><a href="/#max">Max</a><a href="/#marbles">Marbles</a><a href="/dev/">Dev notes</a><a href="/leaderboard/">Leaderboard</a><a href="/support/">How to Support</a><a href="/#merch">Merch</a></div>
+<div class="footer-meta tabular" id="footer-sync-ts">Preview · Snapshot</div>
+</div>
+</footer>
+<div aria-labelledby="drawer-name" aria-modal="true" class="drawer-backdrop" hidden="" id="player-drawer" role="dialog">
+<div class="drawer-panel">
+<div class="drawer-head">
+<div class="drawer-player-id">
+<div class="avatar-circle lg" id="drawer-avatar"></div>
+<div>
+<h3 class="drawer-title" id="drawer-name">Player</h3>
+<div class="drawer-sub" id="drawer-badges"></div>
+</div>
+</div>
+<button aria-label="Close player profile" class="icon-close-btn" id="drawer-close-btn" type="button">✕</button>
+</div>
+<div class="drawer-body" id="drawer-body"></div>
+</div>
+</div>
+<script defer="" src="/app.js?v=arena16"></script>
+</body>
+</html>

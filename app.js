@@ -15,7 +15,7 @@
   let showAllLadder = false;
 
 
-  let activeArchiveTab = 'overview';
+  let activeArchiveTab = 'guide';
   let dnTopic = 'all';
   let dnQuery = '';
   let showAllNotes = false;
@@ -25,26 +25,26 @@
     gp: {
       title:'Grand Prix', tag:'ONE CONTINUOUS COURSE', img:'/assets/arenas/grand_prix.jpg',
       alt:'The final descent through the Eclipse Void',
-      desc:'Dive into the whirlpool, take the loop and dodge the swinging traps. Watch the cell camera near the finish. One prisoner gets a portal back into the pack.',
-      cmds:['!play','!boost','!zap'],rule:'One boost per race',
+      desc:'Race across the ceiling, spiral into the whirlpool and reach the cathedral first. Keep an eye on the cage. A portal lets the prisoner rejoin the pack on the final stretch.',
+      cmds:['!boost', '!zap'],rule:'One boost per race. Save it for a clear stretch.',
     },
     lava: {
       title:'Collapse Royale', tag:'LAST MARBLE STANDING', img:'/assets/arenas/lava_royale.jpg',
       alt:'A crater surrounded by molten lava',
-      desc:'The arena falls away under the field. Tornadoes launch marbles, ice steals traction and the reactor leaves radioactive ground. Stay on the last safe piece to win.',
-      cmds:['!play','!landslide','!gust','!ice','!plume'],rule:'One hazard per viewer. Commands depend on the map.',
+      desc:'Vote for Caldera, Frostfire, Sky Foundry, Reactor or Blackwater. Dodge the eruptions, outrun the avalanche or jump a kraken swipe. Last marble standing wins.',
+      cmds:['!map 1–5', '!landslide', '!ice', '!gust', '!plume', '!curse'],rule:'One vote per viewer. Switch your pick before the draw. Use one hazard on the chosen map.',
     },
     abyss: {
       title:'Abyssal Rift', tag:'DEEP-SEA SURVIVAL', img:'/assets/arenas/abyssal_rift.jpg',
       alt:'The submerged ruins of the Abyssal Rift',
-      desc:'Hunters stalk small rivals. Foragers chain orbs, Surfers ride manta wakes and Junglers dive through the rim to ambush prey. Grow big enough to swallow the competition.',
-      cmds:['!play','!manta','!mine','!feast'],rule:'One move per viewer per match',
+      desc:'Junglers ambush from the void. Hunters chase the smallest rivals. Foragers chain orbs and Surfers ride manta wakes. Grow big enough to swallow the competition.',
+      cmds:['!manta', '!mine', '!feast'],rule:'Choose one move per match. Even the biggest marble can get cornered.',
     },
     tide: {
       title:'Midnight Tide', tag:'THE GETAWAY', img:'/assets/arenas/midnight_tide.jpg',
       alt:'The neon waterfront at twilight',
-      desc:'Grab cash in the bank and lose the police in the city. The survivors split between the bridge and speedboats. Only the last marble free reaches the safe house.',
-      cmds:['!play','!rush','!smoke'],rule:'One move in the first 15 seconds of each wanted level',
+      desc:'Grab cash in the bank and outrun the police. Thread the train crossing, then take the bridge or flee by speedboat. Only one marble makes it home with the loot.',
+      cmds:['!rush', '!smoke'],rule:'Choose one move in the first 15 seconds of each wanted level.',
     },
   };
 
@@ -104,12 +104,9 @@
         if (s.el.getBoundingClientRect().top + y <= probeY) current = s;
       }
       if (current) {
-        if (!current.item.classList.contains('active') || !document.querySelector('.nav-link[aria-current]')) {
+        if (!current.item.classList.contains('active')) {
           railItems.forEach((it) => it.classList.toggle('active', it === current.item));
-          document.querySelectorAll('.nav-link').forEach(link => {
-            if (link.hash === current.item.hash) link.setAttribute('aria-current', 'location');
-            else link.removeAttribute('aria-current');
-          });
+
         }
       }
 
@@ -423,7 +420,7 @@
 
   const reelCuts = {
     gp:[[0,'Tunnel run'],[6,'The whirlpool'],[13,'Vertical loop'],[19,'Prison break'],[26,'Final gate']],
-    lava:[[0,'Tornadoes'],[4,'The fan'],[8,'Frost'],[12,'Eruption'],[16,'Reactor'],[20,'Deep water']],
+    lava:[[0,'Caldera'],[16,'Frostfire'],[22,'Sky Foundry'],[29,'Reactor'],[36,'Blackwater']],
     abyss:[[0,'Orb chain'],[4,'Void dive'],[7,'Manta wake'],[15,'The hunt'],[18,'Closing circle']],
     tide:[[0,'Bank heist'],[4,'City pursuit'],[9,'The split'],[15,'Offshore'],[20,'Safe house']]
   };
@@ -436,7 +433,7 @@
     function start(){
       if(!video.hasAttribute('src')){
         if(request)return;
-        const url='/assets/reels/'+current+'.mp4';
+        const url='/assets/reels/'+current+'.mp4'+(current==='lava'?'?v=five1':'');
         // A static server can ignore byte ranges. A local media blob keeps
         // chapter seeks available regardless of the host's range support.
         const task=request=new AbortController();
@@ -494,8 +491,10 @@
       current=key;cuts=reelCuts[key];
       const stage=document.querySelector('.reel-stage');
       stage.dataset.game=key;
+      const chapterTitle=stage.querySelector('.film-bar span');
+      if(chapterTitle)chapterTitle.textContent=key==='lava'?'5 MAPS · PICK A MAP':'JUMP TO A SCENE';
       video.pause();video.removeAttribute('src');
-      video.poster='/assets/reels/'+key+'.jpg';
+      video.poster='/assets/reels/'+key+'.jpg'+(key==='lava'?'?v=five1':'');
       video.setAttribute('aria-label',ARENAS[key].title+' gameplay highlights');
       video.load();
       rail.innerHTML=cuts.map(([sec,label])=>`<button type="button" data-sec="${sec}"><small>${stamp(sec)}</small>${label}</button>`).join('');
@@ -526,12 +525,14 @@
     if (card && !REDUCED_MOTION) card.animate?.([{opacity:.56,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:240});
     if (desc) desc.textContent = a.desc;
     if (cmds) {
-      const help={'!play':'Join the next match','!boost':'Get a burst of speed','!zap':'Zap the leader from 11th or lower','!landslide':'Send rocks across the volcano','!gust':'Call in a gust of wind','!ice':'Freeze a patch of ground','!plume':'Trigger a radiation plume','!manta':'Send a manta after the leader','!mine':'Drop a mine','!feast':'Spawn extra food','!rush':'Break through a barricade','!smoke':'Slow the pursuit'};
+      const help={'!map 1–5':'Pick one map. Each vote adds a ticket.','!boost':'Get a burst of speed','!zap':'Zap the leader from 11th or lower','!landslide':'Break the floor on Caldera','!gust':'Call in a gust of wind','!ice':'Freeze a patch of ground','!plume':'Trigger a radiation pulse','!curse':'Draw out the kraken','!manta':'Send a manta after the leader','!mine':'Drop a mine','!feast':'Spawn extra food','!rush':'Get a three-second speed burst','!smoke':'Break a police target lock'};
       cmds.innerHTML=a.cmds.map(c=>'<div class="cmd-line"><code class="cmd-pill">'+esc(c)+'</code><span>'+esc(help[c])+'</span></div>').join('');
     }
   }
 
   function renderPodiumAndLadder(ladder) {
+    renderTopFive(ladder);
+    if(!document.getElementById('ladder-tbody'))return;
     if (!ladder || !Array.isArray(ladder.players)) return;
     const players = ladder.players;
 
@@ -557,7 +558,7 @@
     // Filter + Sort Table
     const q = ladderQuery.trim().toLowerCase();
     const filtered = players.filter((p) => {
-      if (activeTierFilter === 'founders' && !p.demo_founder) return false;
+      if (activeTierFilter === 'founders' && !p.is_founder) return false;
       if (activeTierFilter === 'top10' && !p.top10_badge) return false;
       if (['BRZ','SILV','GOLD','PLAT','DIA','MAST','GM','CHAMP','UNR'].includes(activeTierFilter) && p.tier !== activeTierFilter) return false;
       if (q && !p.name.toLowerCase().includes(q) && !String(p.division).toLowerCase().includes(q)) return false;
@@ -698,13 +699,13 @@
     const claimedEl = document.getElementById('f100-claimed');
     const waitEl = document.getElementById('f100-waitlist');
     const pfpEl = document.getElementById('f100-pfp-goal');
-    if (claimedEl) claimedEl.textContent = `${sc.founding_count || 100} / 100`;
+    if (claimedEl) claimedEl.textContent = `${sc.founding_count ?? 0} / 100`;
     if (waitEl) waitEl.textContent = String(sc.waitlist_count ?? 0);
     if (pfpEl && goals) pfpEl.textContent = `${goals.subscribers} / ${goals.sub_goal}`;
 
   }
 
-  const libraryRoutes = {overview:'project-story',guide:'dev-notes',notes:'build-log',eras:'history',arch:'architecture',reference:'reference'};
+  const libraryRoutes = {faq:'faq',guide:'dev-notes',notes:'build-log',eras:'history',arch:'architecture',reference:'reference'};
   function initCasebook(){
     const box=document.querySelector('.byte-demo');
     function bytes(value){
@@ -743,11 +744,11 @@
       ['Beams and particles','A beam needs to stop at a wall. A particle needs to know where it hit. Both can ask the same scene geometry a question and use the answer for very different effects.']
     ];
     const dst=document.getElementById('ray-examples');
-    if(dst.childElementCount||!groups?.length)return;
+    if(!dst||dst.childElementCount||!groups?.length)return;
     dst.innerHTML=examples.map(([title,body],i)=>{
       const shaders=groups[i]?.shaders||[];
-      return '<details><summary>'+title+'</summary><p>'+body+'</p><details><summary>Shader names and jobs · '+shaders.length+'</summary><div class="pass-grid">'+
-        shaders.map(sh=>'<p><code>'+esc(sh.name)+'</code>'+esc(sh.desc)+'</p>').join('')+'</div></details></details>';
+      return '<article class="og-ray"><h4>'+title+'</h4><p>'+body+'</p><div class="pass-grid">'+
+        shaders.map(sh=>'<p><code>'+esc(sh.name)+'</code>'+esc(sh.desc)+'</p>') .join('')+'</div></article>';
     }).join('');
   }
 
@@ -801,24 +802,28 @@
 
 
   function showProjectRoute(){
-    const key=Object.keys(libraryRoutes).find(k=>'#'+libraryRoutes[k]===location.hash);
-    const id=key?'dev-notes':location.hash.slice(1);
-    const target=document.getElementById(id);
-    if(!target)return;
-    const fold=target.closest('details.fold');
-    if(!fold)return;
-    fold.open=true;
-    if(key)setArchiveTab(key);
-    if(id==='frame-lab'){
-      setArchiveTab('guide');target.open=true;
+    const fragment=location.hash.slice(1);
+    if(!fragment)return;
+    const tab=Object.keys(libraryRoutes).find(k=>libraryRoutes[k]===fragment);
+    const topic=['lighting','inside-a-fix'].includes(fragment);
+    const legacy=fragment==='build-library'||fragment==='frame-lab';
+    if(!document.getElementById('dev-notes')){
+      if(tab||topic||legacy) location.replace('/dev/#'+fragment);
+      else if(fragment==='leaderboard'&&!document.getElementById('leaderboard'))location.replace('/leaderboard/');
+      return;
     }
-    requestAnimationFrame(()=>target.scrollIntoView({block:'start',behavior:'instant'}));
+    if(!tab&&!topic&&!legacy)return;
+    setArchiveTab(topic?'faq':tab||'guide');
+    const target=document.getElementById(topic||fragment==='frame-lab'?fragment:'dev-notes');
+    if(target instanceof HTMLDetailsElement)target.open=true;
+    if(target)requestAnimationFrame(()=>target.scrollIntoView({block:'start',behavior:'instant'}));
   }
   document.addEventListener('click',e=>{
     const anchor=e.target.closest('a[href^="#"]');
     if(anchor&&anchor.hash===location.hash)showProjectRoute();
   });
   function openProjectLibrary(key = 'notes') {
+    if (!document.getElementById('dev-notes')) { location.href='/dev/#'+libraryRoutes[key]; return; }
     if (location.hash === '#' + libraryRoutes[key]) showProjectRoute();
     else location.hash = libraryRoutes[key];
   }
@@ -1853,10 +1858,10 @@
             <summary><span aria-hidden="true">&lt;/&gt;</span> Technical breakdown</summary>
             <div class="journal-inset">
               <p>${esc(tech)}</p>
-              ${n.bullets?.length ? `<details class="journal-source" ${originalOpen.has(n.id)||logHit?'open':''}>
-                <summary>Technical excerpts</summary>
+              ${n.bullets?.length ? `<section class="journal-source">
+                <h5>Technical excerpts</h5>
                 <ul>${(n.bullets||[]).map(b=>'<li>'+esc(b)+'</li>').join('')}</ul>
-              </details>` : ''}
+              </section>` : ''}
             </div>
           </details>
         </div>
@@ -1893,8 +1898,8 @@
 
     // Nav & Hero Live Broadcast Status
     const viewers = offline ? 0 : Number(st.watching_now || 0);
-    document.querySelector('.air-label').hidden = viewers <= 0;
-    document.querySelector('.signal-strip').hidden = offline;
+    if(document.querySelector('.air-label')) document.querySelector('.air-label').hidden = viewers <= 0;
+    if(document.querySelector('.signal-strip')) document.querySelector('.signal-strip').hidden = offline;
     const navLive = document.getElementById('nav-live-text');
     if (navLive) navLive.textContent = viewers > 0 ? `${viewers} LIVE` : 'LIVE 24/7';
     const heroEye = document.getElementById('hero-live-eyebrow');
@@ -1924,7 +1929,7 @@
     if (subBar) subBar.style.width = `${subPct}%`;
     if (subNote) {
       const rem = Math.max(0, subGoal - subs);
-      subNote.textContent = subGoal===200 && rem ? rem+' more subscriptions unlock custom finisher lines for subscribers.' : 'Subscriber marbles can wear their Rumble profile picture.';
+      subNote.textContent = 'Subscribers can use profile pictures and custom victory lines. '+(subs<225?'At 225 subscribers, we launch the website.':'Website goal reached!');
     }
 
     // Monumental Proof Counters
@@ -1950,7 +1955,7 @@
     }
     const revision = JSON.stringify(data.engineering);
     if (revision !== lastArchive) {
-      renderEngineeringArchive(data.engineering);
+      if(document.getElementById('dev-notes'))renderEngineeringArchive(data.engineering);
       lastArchive = revision;
     }
 
@@ -1958,7 +1963,7 @@
     renderPodiumAndLadder(ladder);
 
     // Founding 100 Monument
-    renderFounding100(sc, goals);
+    if(document.getElementById('founding-100'))renderFounding100(sc, goals);
 
     // Footer UTC Timestamp
     const ft = document.getElementById('footer-sync-ts');
@@ -1967,13 +1972,113 @@
     }
   }
 
-  async function fetchLiveState() {
-    const res = await fetch('/data/snapshot.json');
-    if (res.ok) hydrate(await res.json(),true);
+  const liveUrl='https://raw.githubusercontent.com/opengrip/opengrip.github.io/community-live/standings.json';
+  const clubSearch=document.getElementById('founder-search');
+  let listMode='founders';
+  const wall=document.getElementById('founder-wall');
+  function renderFounders(sc) {
+    if(!wall)return;
+    const queue=listMode==='waitlist', more=wall.querySelector('.og-more');
+    const query=(clubSearch?.value||'').trim().toLowerCase().replace(/^[@#]/,'');
+    const byRank=/^#?[0-9]+$/.test(clubSearch.value.trim());
+    const list=(sc?.[listMode]||[]).filter(f=>byRank?f.rank===Number(query):!query||f.name.toLowerCase().includes(query));
+    const grid=document.getElementById('founders-grid');
+    grid.innerHTML=list.map(f=>'<li><span>#'+String(Number(f.rank)).padStart(3,'0')+'</span><b>'+esc(f.name)+'</b>'+(queue&&f.rank===101?'<em>Up next</em>':'')+'</li>').join('');
+    document.getElementById('wait-total').textContent=sc?.waitlist_count??'';
+    document.getElementById('queue-info').hidden=!queue;
+    const expanded=wall.classList.contains('expanded');
+    wall.classList.toggle('searching', !!query || list.length<=12);
+    more.hidden=!!query || list.length<=12;
+    more.textContent=expanded?'Show fewer':queue?'Show full waiting list':'Show all founders';
+    more.setAttribute('aria-expanded',String(expanded));
+    document.getElementById('founders-count').textContent=query?list.length+' matches':list.length+' listed';
+    wall.querySelectorAll('[data-roster]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.roster===listMode)));
   }
+  function chooseRoster(mode){
+    if(!wall)return;
+    listMode=mode;clubSearch.value='';
+    wall.classList.remove('expanded');
+    renderFounders(STATE?.sub_club);
+  }
+  wall?.querySelectorAll('[data-roster]').forEach(b=>b.addEventListener('click',()=>chooseRoster(b.dataset.roster)));
+  wall?.querySelector('.og-more').addEventListener('click',()=>{
+    const expanded=wall.classList.toggle('expanded');
+    renderFounders(STATE?.sub_club);
+    if(!expanded)wall.scrollIntoView({block:'start'});
+  });
+  const jumpQueue=document.getElementById('f100-waitlist')?.parentElement;
+  if(jumpQueue){
+    jumpQueue.setAttribute('role','button');jumpQueue.tabIndex=0;
+    const go=()=>{chooseRoster('waitlist');wall.scrollIntoView({block:'start'});wall.querySelector('[data-roster=waitlist]').focus({preventScroll:true})};
+    jumpQueue.addEventListener('click',go);
+    jumpQueue.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+  }
+  clubSearch?.addEventListener('input',()=>renderFounders(STATE?.sub_club));
+  let publishedAt=0, checking=false, baseData;
+  function freshness(){
+    const minutes=Math.max(0,Math.floor((Date.now()-publishedAt)/60000));
+    const text=!publishedAt?'Waiting for standings':minutes<1?'Updated just now':minutes<60?'Updated '+minutes+' min ago':'Last update '+new Date(publishedAt).toLocaleString();
+    document.querySelectorAll('[data-standings-time]').forEach(node=>{
+      node.textContent=text;
+      node.classList.toggle('fresh',!!publishedAt&&minutes<20);
+    });
+  }
+  async function refreshStandings(){
+    if(checking || document.hidden || !baseData)return;
+    checking=true;
+    try{
+      const res=await fetch(liveUrl+'?t='+Math.floor(Date.now()/60000),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});
+      if(!res.ok)throw Error('Feed unavailable');
+      const update=await res.json(), stamp=Date.parse(update.generated_at_utc);
+      if(!Number.isFinite(stamp)||stamp<=publishedAt||!Array.isArray(update.ladder?.players)||!Array.isArray(update.sub_club?.founders))return;
+      const model={...baseData, ladder:update.ladder, goals:update.goals, generated_at_utc:update.generated_at_utc, sub_club:{...baseData.sub_club,...update.sub_club}};
+      const selected=document.activeElement?.dataset?.openPlayer;
+      const drawer=document.getElementById('player-drawer');
+      const active=drawer&&!drawer.hidden?document.getElementById('drawer-name')?.textContent:null;
+      hydrate(model,true);
+      renderFounders(model.sub_club);
+      if(active){
+        if(model.ladder.players.some(p=>p.name===active))openPlayerDrawer(active);
+        else {drawer.hidden=true;document.body.style.overflow='';}
+      }
+      if(selected)Array.from(document.querySelectorAll('[data-open-player]')).find(el=>el.dataset.openPlayer===selected)?.focus({preventScroll:true});
+      publishedAt=stamp;
+    }catch(error){
+      if(!publishedAt)document.querySelectorAll('#top-five-rows,#ladder-count-txt,#founders-count').forEach(el=>el.textContent='Standings unavailable. Retrying shortly.');
+    }finally{checking=false;freshness();}
+  }
+  async function fetchLiveState(){
+    const res=await fetch('/data/snapshot.json',{cache:'no-cache'});
+    if(!res.ok)return;
+    baseData=await res.json();
+    hydrate(baseData,true);
+    if(!document.querySelector('#founder-wall,#ladder-tbody,#top-five-rows'))return;
+    document.addEventListener('visibilitychange',refreshStandings);
+    setInterval(refreshStandings,60000);
+    await refreshStandings();
+  }
+
   /* ========================================================================
      7. EVENT DELEGATION & BOOTSTRAP
      ======================================================================== */
+  function renderTopFive(ladder) {
+    if (!ladder) return;
+    document.querySelectorAll('[data-season]').forEach(el => {
+      const amount = ladder[el.dataset.season];
+      el.textContent = Number.isFinite(+amount) ? (+amount).toLocaleString() : '—';
+    });
+    const rows = document.getElementById('top-five-rows');
+    if (!rows || !Array.isArray(ladder.players)) return;
+    const top = ladder.players.filter(p => p.qualified && p.rank > 0)
+      .sort((a,b) => a.rank - b.rank).slice(0,5);
+    rows.innerHTML = top.map(p => `
+      <div class="og-rank-row"><b class="og-place tabular">#${esc(p.rank)}</b>
+        <strong>${esc(p.name)}</strong><span class="og-tier">${esc(p.division)}</span>
+        <b class="og-rating tabular">${Number(p.mmr).toLocaleString()} SR</b>
+      </div>`).join('') || '<p>Standings appear after the first placements.</p>';
+  }
+
+
   function bindEvents() {
     // Marble Forge skin & action triggers
     document.querySelectorAll('[data-skin]').forEach((btn) => {
@@ -1994,6 +2099,7 @@
 
     // Ladder search, filter, sort & row click -> Career Drawer
     const lSearch = document.getElementById('ladder-search');
+    if(lSearch){
     const compact=window.matchMedia('(max-width:560px)');
     const choices=Array.from(document.getElementById('ladder-sort').options);
     const originalLabels=choices.map(opt=>opt.textContent);
@@ -2004,7 +2110,8 @@
       });
     };
     compact.addEventListener('change',labelSearch);labelSearch();
-    document.getElementById('ladder-tbody').addEventListener('keydown',e=>{
+    }
+    document.getElementById('ladder-tbody')?.addEventListener('keydown',e=>{
       if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-open-player]')){e.preventDefault();e.target.click();}
     });
     if (lSearch) {
@@ -2069,7 +2176,7 @@
 
     const dnSearch = document.getElementById('devnotes-search');
     const list = document.getElementById('devnotes-timeline');
-    list.addEventListener('toggle', e=>{
+    list?.addEventListener('toggle', e=>{
       const entry=e.target.closest('[data-entry]');
       if (!entry || !list.contains(entry) || dnQuery.trim()) return;
       const source=e.target.classList.contains('journal-source');
@@ -2078,7 +2185,7 @@
       if(save)set.add(entry.dataset.entry);
       else set.delete(entry.dataset.entry);
     },true);
-    list.addEventListener('click',e=>{
+    list?.addEventListener('click',e=>{
       if(e.target.closest('[data-reset-notes]')){
         resetNotes();renderDevNotesList(STATE.engineering.notes);dnSearch.focus();
       }
@@ -2249,12 +2356,13 @@
     select(topics[0]);
   }
   document.addEventListener('DOMContentLoaded', () => {
-    initFrameGuide();initReels();renderArenaView('gp');
+    if(document.querySelector('.frame-guide'))initFrameGuide();
+    if(document.querySelector('#game-film')){initReels();renderArenaView('gp');}
     bindEvents();
     initMaxPlayer();
     initMotionChoreography();
     const lab=document.querySelector('.skin-lab');
-    lab.addEventListener('toggle',()=>{
+    lab?.addEventListener('toggle',()=>{
       if(lab.open&&!lab.dataset.ready){lab.dataset.ready='1';initMarbleForgeCanvas();}
       else if(lab.open){window.dispatchEvent(new Event('resize'));lab.resume?.();}
     });
@@ -2263,7 +2371,7 @@
       if (location.hash !== initialHash) return;
       // Live emotes, rankings and founder rows move section anchors after first paint.
       if (['#max', '#vice-grip', '#marbles', '#founding-100', '#merch'].includes(initialHash)) {
-        document.getElementById(initialHash.slice(1)).scrollIntoView({block: 'start', behavior: 'instant'});
+        document.getElementById(initialHash.slice(1))?.scrollIntoView({block: 'start', behavior: 'instant'});
       } else {
         showProjectRoute();
       }
