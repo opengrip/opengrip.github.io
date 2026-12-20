@@ -925,7 +925,7 @@
     readingJournal=true;
     try{
       const feed='https://raw.githubusercontent.com/opengrip/opengrip.github.io/community-live/journal.json';
-      const r=await fetch(feed+'?t='+Math.floor(Date.now()/60000),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});
+      const r=await readPublishedFeed(feed);
       if(!r.ok)return;
       const {engineering:eng,generated_at_utc:date}=await r.json();
       const stamp=Date.parse(date);
@@ -1112,6 +1112,42 @@
     }
   }
 
+  // The branch URL can serve an old round for several minutes. Resolve the
+  // published revision once, then read only that immutable JSON snapshot.
+  const feedRef='https://api.github.com/repos/opengrip/opengrip.github.io/git/ref/heads/community-live';
+  const feedKey='opengrip.feed.revision.v1';
+  let recentRef=null;
+  const publicGet=(url,timeout)=>fetch(url,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(timeout)});
+  async function feedRevision(){
+    const now=Date.now();
+    let known=recentRef;
+    try{
+      const shared=JSON.parse(localStorage.getItem(feedKey));
+      if(shared?.at>(known?.at||0))known=shared;
+    }catch{}
+    if(known&&now>=known.at&&now-known.at<95000&&/^[0-9a-f]{40}$/.test(known.sha))return known.sha;
+    try{
+      const r=await publicGet(feedRef,3500);
+      if(!r.ok)return '';
+      const sha=(await r.json())?.object?.sha;
+      if(!/^[0-9a-f]{40}$/.test(sha))return '';
+      recentRef={sha,at:now};
+      try{localStorage.setItem(feedKey,JSON.stringify(recentRef))}catch{}
+      return sha;
+    }catch{return ''}
+  }
+  async function readPublishedFeed(url){
+    if(url.startsWith('/'))return publicGet(url+'?t='+Date.now(),12000);
+    const sha=await feedRevision();
+    if(sha){
+      try{
+        const specific=await publicGet(url.replace('/community-live/','/'+sha+'/'),9000);
+        if(specific.ok)return specific;
+      }catch{}
+    }
+    return publicGet(url+'?t='+Math.floor(Date.now()/60000),12000);
+  }
+
   const liveUrl='https://raw.githubusercontent.com/opengrip/opengrip.github.io/community-live/standings.json';
   const clubSearch=document.getElementById('founder-search');
   let listMode='founders';
@@ -1167,7 +1203,7 @@
     if(checking || document.hidden || !baseData)return;
     checking=true;
     try{
-      const res=await fetch(liveUrl+'?t='+Math.floor(Date.now()/60000),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});
+      const res=await readPublishedFeed(liveUrl);
       if(!res.ok)throw Error('Feed unavailable');
       const update=await res.json(), stamp=Date.parse(update.generated_at_utc);
       if(!Number.isFinite(stamp)||stamp<=publishedAt||!Array.isArray(update.ladder?.players)||!Array.isArray(update.sub_club?.founders))return;
