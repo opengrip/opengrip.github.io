@@ -11,8 +11,8 @@
 <meta content="Follow a frame from console to PC, explore past experiments and see how the team checks what reaches the screen." name="description"/>
 <meta content="#07080e" name="theme-color"/>
 <link href="/assets/emblem.png" rel="icon" type="image/png"/>
-<link href="/styles.css?v=arena16" rel="stylesheet"/>
-<link href="/arena-update.css?v=arena16" rel="stylesheet"/>
+<link href="/styles.css?v=journal1" rel="stylesheet"/>
+<link href="/arena-update.css?v=journal1" rel="stylesheet"/>
 </head>
 <body data-page="dev">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -33,14 +33,14 @@
 <nav aria-label="Mobile navigation" class="mobile-nav"><a aria-current="page" class="nav-link" href="/dev/">Dev notes</a><a class="nav-link" href="/leaderboard/">Leaderboard</a><a class="nav-link og-rumble" href="https://rumble.com/user/opengrip" rel="noopener noreferrer" target="_blank">Rumble <span aria-hidden="true">↗</span></a></nav>
 </header>
 <main id="main-content"><section class="shell og-standalone"><div class="og-page-head"><span class="eyebrow">Engineering journal</span>
-<h1>Inside Vice Grip</h1><p>Follow a frame from console to PC, explore past experiments and see how the team checks what reaches the screen.</p></div><section aria-label="Vice Grip project library" id="dev-notes">
+<h1>Inside Vice Grip</h1><p>We started with a picture that moved at 3.9 frames a second. Follow the bugs, experiments and tradeoffs behind a smoother PC frame.</p></div><section aria-label="Vice Grip project library" id="dev-notes">
 <div aria-label="Engineering archive views" class="archive-tabs" role="tablist">
 <button aria-selected="true" class="stage-tab active" data-hub-tab="guide" role="tab" type="button">Dev notes</button>
-<button aria-selected="false" class="stage-tab" data-hub-tab="notes" id="hub-tab-notes-btn" role="tab" type="button">Build log (66)</button>
+<button aria-selected="false" class="stage-tab" data-hub-tab="notes" id="hub-tab-notes-btn" role="tab" type="button">Build log (89)</button>
 <button aria-selected="false" class="stage-tab" data-hub-tab="eras" role="tab" type="button">Timeline</button>
 <button aria-selected="false" class="stage-tab" data-hub-tab="arch" role="tab" type="button">Architecture</button>
 <button aria-selected="false" class="stage-tab" data-hub-tab="reference" role="tab" type="button">Field guide</button>
-<button aria-selected="false" class="stage-tab" data-hub-tab="faq" role="tab" type="button">FAQ</button></div>
+</div>
 <div class="archive-scroll-body">
 <div class="hub-pane" hidden="" id="hub-pane-reference">
 <div class="read-guide"><h4>Field guide</h4><p>What the terms mean, what we measure and where the tests stop.</p><details><summary>What does native mean here?</summary><p>A specific job has a direct PC implementation. For a draw, the engine supplies resources and commands to DirectX 12. For a texture, it prepares a usable PC resource and reuses it. Shader conversion, data formats and platform services each have their own work left. A single percentage would hide those differences.</p></details>
@@ -56,9 +56,12 @@
 <div class="frame-intro">
 <div><span class="intro-tag">Vice Grip / Developer notes</span>
 <h4>From console to native PC</h4>
-<p>Our first Windows build averaged 3.9 FPS. To get that first picture, we translated console instructions while the game ran. Now we’re replacing repeated checks and copies with direct updates to the resources each frame needs.</p></div>
+<p>On the console, the processor and graphics chip share memory. On a PC with a separate graphics card, moving data between them takes time. Our first renderer translated those handoffs as the game ran. We’re teaching it where each piece of data belongs and when to update it.</p></div>
 <div class="frame-goal"><span class="frame-label">60 FPS target</span><strong>16.67 <small>ms</small></strong><p>Time available per frame. Our goal is steady motion at full detail, with hardware ray tracing and no generated frames.</p></div>
-</div>
+</div><section aria-label="Selected field notes" class="og-stories">
+<div class="journal-rail"><h4>From the workbench</h4><a href="#history">Read the timeline →</a></div>
+<div id="journal-stories"></div><a data-activity-link="" hidden=""></a>
+</section>
 <div aria-label="Compare a rendering task" class="trace-select" role="group"><span class="frame-label">Follow one task</span><button aria-controls="trace-0" aria-pressed="true" data-trace="0" type="button">Whole frame</button><button aria-controls="trace-1" aria-pressed="false" data-trace="1" type="button">Water</button><button aria-controls="trace-2" aria-pressed="false" data-trace="2" type="button">Textures</button><button aria-controls="trace-3" aria-pressed="false" data-trace="3" type="button">Animation</button><button aria-controls="trace-4" aria-pressed="false" data-trace="4" type="button">Reflections</button><button aria-controls="trace-5" aria-pressed="false" data-trace="5" type="button">Draw calls</button></div>
 <article class="trace-case" id="trace-0"><header class="trace-heading"><h5>What has to happen between a button press and a picture?</h5><p>The CPU updates the world. The GPU turns that state into an image. The part we’re rebuilding is how those two processors share data and agree on when each job can start.</p></header>
 <div class="trace-row stage0"><div class="trace-stage"><small>01 / Starting point</small>Console</div><div><div class="trace-chain"><span class="trace-node">Game logic</span><svg aria-hidden="true" viewbox="0 0 32 16"><path d="M1 8h28m-6-5 6 5-6 5"></path></svg><span class="trace-node">Shared memory</span><svg aria-hidden="true" viewbox="0 0 32 16"><path d="M1 8h28m-6-5 6 5-6 5"></path></svg><span class="trace-node">Console GPU</span></div><p>The console has a fixed hardware layout. The CPU can prepare data in a shared pool, then tell the GPU which parts to read. Both sides still have to take turns writing.</p></div></div>
@@ -129,14 +132,14 @@
 <div class="hub-pane" hidden="" id="hub-pane-notes">
 <div class="archive-notes-controls">
 <div class="journal-head">
-<div><h4>Build log</h4><p>Each entry covers a past build. Benchmarks reflect that test run.</p></div>
+<div><h4>Build log</h4><p>Read the story first or open the engineering detail. Timings belong to the build and scene described.</p></div>
 <div aria-label="Reading mode" class="journal-mode" role="group">
 <button aria-pressed="true" data-reading="plain" type="button">Plain English</button>
 <button aria-pressed="false" data-reading="tech" type="button">Developer</button>
 </div>
 </div>
 <label class="sr-only" for="devnotes-search">Search dev notes</label>
-<input autocomplete="off" class="clean-input" id="devnotes-search" placeholder="Search notes and logs, e.g. boat, hair or DXR…" type="search"/>
+<div class="journal-search"><input autocomplete="off" class="clean-input" id="devnotes-search" placeholder="Search by topic, symptom or date…" type="search"/><button aria-pressed="false" id="chronology" type="button">Newest first ↓</button></div>
 <div aria-label="Filter dev notes by subsystem" class="filter-row" id="devnotes-filters" role="group">
 <button class="pill-btn active" data-dn-topic="all" type="button">All</button>
 <button class="pill-btn" data-dn-topic="dx12" type="button">DirectX 12</button>
@@ -146,15 +149,15 @@
 <button class="pill-btn" data-dn-topic="perf" type="button">Performance</button>
 </div>
 </div>
-<div class="notes-timeline" id="devnotes-timeline"></div>
+<nav aria-label="Read adjoining entries" hidden="" id="reading-path"></nav><div class="notes-timeline" id="devnotes-timeline"></div>
 <div class="table-footer">
 <span aria-live="polite" class="meta-k" id="devnotes-count-txt">Loading archive...</span>
 <button class="btn btn-ghost btn-sm" id="toggle-all-notes-btn" type="button">Show All Notes</button>
 </div>
 </div>
 <div class="hub-pane" hidden="" id="hub-pane-eras">
-<h4 class="archive-sec-h">Engineering experiments</h4>
-<p class="snapshot-note">A look back at the problems that shaped our design. Each experiment used its own scene and settings.</p>
+<h4 class="archive-sec-h">From first boot to direct rendering</h4>
+<p id="history-caption"></p><a data-activity-link="" hidden=""></a>
 <div class="eras-list" id="eras-list"></div>
 </div>
 <div class="hub-pane" hidden="" id="hub-pane-arch">
@@ -166,12 +169,16 @@
 <details><summary>Queues &amp; timing</summary><div class="path-compare"><div style="--route:#c5afff"><b>Console</b><p>The engine schedules drawing, compute and transfers under a known set of rules.</p></div><div style="--route:#ffc883"><b>Translation</b><p>A compatibility path may wait for more work than necessary to preserve ordering.</p></div><div style="--route:#88efd2"><b>Native PC goal</b><p>Use barriers for resource access and fence signals between queues. Wait at the first real dependency.</p></div></div><p class="test-line"><b>Test</b> Measure overlap on the GPU timeline. Fewer submissions only help if they shorten the work that delays presentation.</p></details>
 <details><summary>Presentation</summary><div class="path-compare"><div style="--route:#c5afff"><b>Console</b><p>The frame reaches a display system with a predictable set of output modes.</p></div><div style="--route:#ffc883"><b>Translation</b><p>A Windows presentation path must also handle the desktop compositor, capture software and changes in focus.</p></div><div style="--route:#88efd2"><b>Native PC goal</b><p>Present through a DXGI swap chain. Validate window modes, variable refresh, resizing and recovery after a device reset.</p></div></div><p class="test-line"><b>Test</b> Test a resolution change and Alt-Tab with capture on and off. Check both frame delivery and input response.</p></details>
 <h5>Where should the data live?</h5><p>The answer depends on who changes it, how often it moves and who needs the next read. These are typical choices on a PC with a discrete graphics card.</p><div class="memory-grid"><div><strong>GPU simulation history</strong><small>Many GPU reads and writes</small><span>Keep a persistent DEFAULT resource. Bind views to the same storage where ranges overlap. Avoid overwriting the GPU’s latest result.</span></div><div><strong>Changing CPU inputs</strong><small>Written frequently, read by the GPU</small><span>Use a fence-protected UPLOAD ring. Consider GPU_UPLOAD where supported and measured to help. Retire a slot only after its last consumer.</span></div><div><strong>Static meshes &amp; textures</strong><small>Read repeatedly after upload</small><span>Stage new content and copy it into DEFAULT storage. Reuse the destination until the content changes or the residency budget requires eviction.</span></div><div><strong>Water heights for physics</strong><small>GPU writes, CPU reads</small><span>Copy the required result into a READBACK buffer. Match the completed slot to its producer and frame before using the values.</span></div></div><p>See Microsoft’s <a href="https://learn.microsoft.com/en-us/windows/win32/direct3d12/user-mode-heap-synchronization" rel="noreferrer" target="_blank">queue synchronization guide</a> and <a href="https://learn.microsoft.com/en-us/windows/win32/direct3d12/readback-data-using-heaps" rel="noreferrer" target="_blank">readback example</a>.</p></div>
+<details class="fold" id="lighting">
+<summary><span><b>Ray tracing passes</b><small>DXR 1.1 · How the renderer groups lighting, reflections and effects</small></span></summary>
+<div class="fold-pad casebook read-guide">
+<p>A ray is a question about a scene. For a shadow, is anything blocking the light? For a reflection, what surface lies along the reflected direction? The answer depends on which objects the GPU knows about at that moment.</p>
+<div id="ray-examples"></div>
+<a data-case="4" href="#dev-notes">Follow a reflection through the renderer ↗</a>
 </div>
-<div class="hub-pane" hidden="" id="hub-pane-faq"><details class="fold" id="inside-a-fix">
-<summary><span><b>Why did the hair snap on a camera cut?</b><small>Change a single byte and see how a perfectly valid number sends a strand the wrong way.</small></span></summary>
-<div class="fold-pad casebook">
-<p>Hair keeps moving between frames. The CPU updates the character’s pose while the GPU carries the motion forward. If the GPU reuses a location, the last value the CPU remembers can be different from the value actually there.</p>
-<div class="byte-demo">
+</details></div>
+</div>
+<template id="float-example"><div class="byte-demo">
 <div class="byteCopy">
 <span class="trace-tag">Interactive example · 32-bit float</span>
 <h4>Move a strand to <strong>+1.5</strong></h4>
@@ -189,23 +196,7 @@
 <small>Highlighted bytes come from the new CPU value.</small>
 </div>
 <div aria-live="polite" class="byteVerdict"><strong></strong><span></span></div>
-</div>
-<p class="case-limit">These example values illustrate the failure mode. They’re not measurements from a particular character.</p>
-<section class="case-more"><h4>How to keep the next frame safe</h4>
-<p>Publish the complete four-byte field when that float changes. Invalidate the old comparison baseline when the allocation changes owners. Leave neighboring simulation data untouched and wait for the last GPU use before recycling storage.</p>
-<p>Then replay the camera cut with the head still. Compare the pose the CPU sent, the bytes the next solver pass received and the strand’s motion. A correct handoff rules out this particular fault. An incorrect transform can still produce a bad frame.</p>
-<a data-case="3" href="#dev-notes">Trace the animation path ↗</a>
-</section>
-</div>
-</details><details class="fold" id="lighting">
-<summary><span><b>What does a ray actually hit?</b><small>DXR 1.1 · See how reflections, shadows and particles use ray tracing.</small></span></summary>
-<div class="fold-pad casebook read-guide">
-<p>A ray is a question about a scene. For a shadow, is anything blocking the light? For a reflection, what surface lies along the reflected direction? The answer depends on which objects the GPU knows about at that moment.</p>
-<div id="ray-examples"></div>
-<a data-case="4" href="#dev-notes">Follow a reflection through the renderer ↗</a>
-</div>
-</details></div></div>
-</section></section></main>
+</div><p class="case-limit">These example values illustrate the failure mode. They’re not measurements from a particular character.</p></template></section></section></main>
 <footer class="site-footer">
 <div class="shell footer-row">
 <div class="footer-brand">
@@ -216,6 +207,6 @@
 <div class="footer-meta tabular" id="footer-sync-ts">Preview · Snapshot</div>
 </div>
 </footer>
-<script defer="" src="/app.js?v=arena16"></script>
+<script defer="" src="/app.js?v=journal1"></script>
 </body>
 </html>
