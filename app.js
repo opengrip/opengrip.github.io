@@ -859,6 +859,55 @@
     });
   }
 
+  const portKeys=['desc','submit','tex','rt','res','buffer','dstorage','xmem'];
+  const portDate=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+  const portClock=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'});
+  let lastPort=null;
+  function renderProgress(eng,date) {
+    const p=eng?.progress,stamp=Date.parse(date);
+    const count=x=>Number.isSafeInteger(x)&&x>=0&&x<=100000000;
+    if(!p||!Number.isFinite(stamp)||(lastPort&&stamp<lastPort.stamp)||
+       ![p.baseline,p.remaining,p.runtime,p.boundary,p.unclassified].every(count)||
+       !p.baseline||p.remaining>p.baseline||p.runtime+p.boundary+p.unclassified!==p.remaining||
+       !portKeys.every(k=>count(p.parts?.[k]))||portKeys.reduce((sum,k)=>sum+p.parts[k],0)!==p.remaining)return;
+    const fmt=n=>n.toLocaleString('en-US');
+    const percent=p.remaining?Math.min(99.9,Number((100*(1-p.remaining/p.baseline)).toFixed(1))):100;
+    const labels={retired:percent.toFixed(1)+'%',rest:(100-percent).toFixed(1)+'%'};
+    for(const key of ['baseline','remaining','runtime','boundary','unclassified'])labels[key]=fmt(p[key]);
+    for(const key of portKeys)labels[key]=fmt(p.parts[key]);
+    const when=(node,t)=>{node.dateTime=new Date(t).toISOString();node.textContent=portDate.format(t)+' · '+portClock.format(t)+' UTC'};
+    const r=p.run;
+    const run=document.querySelector('[data-port-run]');
+    const hasRun=r&&Number.isFinite(Date.parse(r.ended))&&count(r.frames)&&count(r.seconds)&&['avg','med','low','peak'].every(key=>Number.isFinite(r[key])&&r[key]>=0&&r[key]<1e6);
+    if(run){
+      run.hidden=!hasRun;
+      if(hasRun){
+        for(const k of ['frames','seconds'])labels[k]=fmt(r[k]);
+        for(const k of ['avg','low','med','peak'])labels[k]=r[k].toFixed(1);
+        when(run.querySelector('time'),Date.parse(r.ended));
+      }
+    }
+    document.querySelectorAll('[data-port-value]').forEach(el=>{
+      const key=el.dataset.portValue;
+      if(Object.hasOwn(labels,key))el.textContent=labels[key];
+    });
+    document.querySelectorAll('[data-port-stamp]').forEach(el=>when(el,stamp));
+    document.querySelectorAll('[data-port-panel] .port-meter i').forEach(el=>{
+      const part=el.closest('[data-system]')?.dataset.system;
+      el.style.width=(part?(p.remaining?100*p.parts[part]/p.remaining:0):percent)+'%';
+    });
+    lastPort={stamp,doc:{measured_utc:new Date(stamp).toISOString(),metric:'Tracked translation code reduction',percent_retired:percent,baseline_lines:p.baseline,remaining_lines:p.remaining,runtime_lines:p.runtime,boundary_lines:p.boundary,unclassified_lines:p.unclassified,lines_by_subsystem:Object.fromEntries(portKeys.map(k=>[document.querySelector('[data-system="'+k+'"] th')?.textContent||k,p.parts[k]]))}};
+    if(hasRun)lastPort.doc.run={source:'F3',ended_utc:new Date(Date.parse(r.ended)).toISOString(),elapsed_seconds:r.seconds,frames:r.frames,avg_fps:r.avg,median_fps:r.med,low_1_pct_fps:r.low,peak_fps:r.peak};
+    const button=document.querySelector('[data-port-download]');
+    if(button)button.hidden=false;
+  }
+  document.querySelector('[data-port-download]')?.addEventListener('click',()=>{
+    if(!lastPort)return;
+    const url=URL.createObjectURL(new Blob([JSON.stringify(lastPort.doc,null,2)],{type:'application/json'}));
+    const a=document.createElement('a');a.href=url;a.download='opengrip-progress-'+lastPort.doc.measured_utc.slice(0,10)+'.json';
+    a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  });
+
   let oldestFirst=false;
   let focusEntry='';
   function clearEntry(){
@@ -889,16 +938,16 @@
     const root=document.getElementById('journal-stories');
     if(!root)return;
     const latest=eng.notes.find(n=>n.evidence!=='Code activity');
-    const cards=[[latest?.id,'Latest note'],['dn-1','From the stream'],['frame-cost','The measurements']];
+    const cards=[[latest?.id,'Latest note'],['work-2026-12-21','VRAM pager'],['work-rt-memory','Hardware ray tracing']];
     root.innerHTML=cards.map(([id,label])=>{
       const n=eng.notes.find(x=>x.id===id);
       if(!n)return '';
       return '<a href="#entry-'+esc(n.id)+'"><small>'+label+' · '+esc(fmtShortDate(n.date).split(',')[0])+'</small><strong>'+esc(n.title)+'</strong><i aria-hidden="true">↗</i></a>';
     }).join('');
-    const auto=eng.notes.find(n=>n.evidence==='Code activity');
     document.querySelectorAll('[data-activity-link]').forEach(a=>{
-      a.hidden=!auto;
-      if(auto){a.href='#entry-'+auto.id;a.textContent='Code activity · '+fmtShortDate(auto.date)+' · '+auto.title+' ↗'}
+      const recent=eng.activity;
+      a.hidden=!recent;
+      if(recent)a.textContent=fmtShortDate(recent.date)+' · Since the last article, '+recent.changes+(recent.changes===1?' code change across ':' code changes across ')+recent.areas.join(', ')+'.';
     });
     const series=document.getElementById('history-caption');
     const first=eng.notes.at(-1);
@@ -930,7 +979,10 @@
       const {engineering:eng,generated_at_utc:date}=await r.json();
       const stamp=Date.parse(date);
       if(!Number.isFinite(stamp)||stamp<=journalStamp||eng?.version!==1||!Array.isArray(eng.notes)||!eng.notes.length||!Array.isArray(eng.eras)||eng.reviewed<baseData.engineering.reviewed)return;
+      if(stamp<Date.parse(baseData.generated_at_utc))return;
       journalStamp=stamp;
+      renderProgress(eng,date);
+      if(!document.getElementById('dev-notes'))return;
       const revision=JSON.stringify(eng);
       if(revision===lastArchive)return;
       const missing=location.hash.startsWith('#entry-')&&!focusEntry;
@@ -952,11 +1004,16 @@
     document.getElementById('hub-tab-notes-btn').textContent='Build log ('+total+')';
     renderStories(eng);
     renderDevNotesList(eng.notes);
-    document.getElementById('eras-list').innerHTML=eng.eras.map(e=>
-      '<article class="og-era"><div><small>'+esc(e.era)+'</small><time>'+esc(e.dates)+'</time></div>'+
-      '<div><h5>'+esc(e.title)+'</h5><p>'+esc(e.detail)+'</p><a href="#entry-'+esc(e.entry)+'">'+
-      esc(eng.notes.find(n=>n.id===e.entry)?.title||'Read the case')+' ↗</a></div></article>'
-    ).join('');
+    document.getElementById('eras-list').innerHTML=eng.eras.map(e=>{
+      const notes=eng.notes.filter(n=>n.date>=e.start&&n.date<=e.end);
+      const first=notes.find(n=>n.id===e.entry)||notes[0];
+      const link=n=>'<a href="#entry-'+esc(n.id)+'">'+esc(n.title)+' ↗</a>';
+      const rest=notes.filter(n=>n!==first).sort((a,b)=>a.date.localeCompare(b.date));
+      return '<article class="og-era"><div><small>'+esc(e.era)+'</small><time>'+esc(e.dates)+'</time></div>'+
+        '<div><h5>'+esc(e.title)+'</h5><p>'+esc(e.detail)+'</p>'+(first?link(first):'')+
+        (rest.length?'<details class="era-notes"><summary>'+rest.length+(rest.length===1?' more note':' more notes')+' in this chapter</summary><ul>'+
+        rest.map(n=>'<li>'+link(n)+'</li>').join('')+'</ul></details>':'')+'</div></article>';
+    }).join('');
   }
   function renderDevNotesList(allNotes) {
     const wrap=document.getElementById('devnotes-timeline');
@@ -998,11 +1055,11 @@
           <h4>${esc(title)}</h4>
           <p>${esc(intro)}</p>
           <details class="journal-tech" ${open||deep?'open':''}>
-            <summary><span aria-hidden="true">&lt;/&gt;</span> ${evidence==='Code activity'?'What to test':'Technical breakdown'}</summary>
+            <summary><span aria-hidden="true">&lt;/&gt;</span> Technical breakdown</summary>
             <div class="journal-inset">
               <p>${esc(tech)}</p>
               ${n.id==='hair'?document.getElementById('float-example').innerHTML:''}
-              ${n.bullets?.length?'<section class="journal-source"><h5>'+(evidence==='Code activity'?'Open questions':'How to check it')+'</h5><ul>'+n.bullets.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul></section>':''}
+              ${n.bullets?.length?'<section class="journal-source"><h5>How to check it</h5><ul>'+n.bullets.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul></section>':''}
             </div>
           </details>
         </div>
@@ -1228,11 +1285,17 @@
     if(!res.ok)return;
     baseData=await res.json();
     hydrate(baseData,true);
+    renderProgress(baseData.engineering,baseData.generated_at_utc);
     if(document.getElementById('dev-notes')){
       document.addEventListener('visibilitychange',refreshJournal);
       setInterval(refreshJournal,60000);
       refreshJournal();
       return;
+    }
+    if(document.querySelector('.port-home')){
+      document.addEventListener('visibilitychange',refreshJournal);
+      setInterval(refreshJournal,60000);
+      refreshJournal();
     }
     if(!document.querySelector('#founder-wall,#ladder-tbody,#top-five-rows'))return;
     document.addEventListener('visibilitychange',refreshStandings);
