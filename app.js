@@ -892,6 +892,12 @@
       if(Object.hasOwn(labels,key))el.textContent=labels[key];
     });
     document.querySelectorAll('[data-port-stamp]').forEach(el=>when(el,stamp));
+    const lf=eng?.live_focus;
+    if(lf&&typeof lf.task==='string'&&lf.task.trim()){
+      document.querySelectorAll('[data-focus-badge]').forEach(el=>{if(typeof lf.badge==='string'&&lf.badge.trim())el.textContent=lf.badge.trim()});
+      document.querySelectorAll('[data-focus-task]').forEach(el=>el.textContent=lf.task.trim());
+      document.querySelectorAll('[data-focus-detail]').forEach(el=>{if(typeof lf.detail==='string'&&lf.detail.trim())el.textContent=lf.detail.trim()});
+    }
     document.querySelectorAll('[data-port-panel] .port-meter i').forEach(el=>{
       const part=el.closest('[data-system]')?.dataset.system;
       el.style.width=(part?(p.remaining?100*p.parts[part]/p.remaining:0):percent)+'%';

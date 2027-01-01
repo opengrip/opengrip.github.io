@@ -11,8 +11,8 @@
 <meta content="Our goal is a 100% native Windows PC port with the performance, stability and polish of a complete PC release. See measured progress, the remaining translation code and our engineering history from first boot to direct D3D12 draws and hardware ray tracing." name="description"/>
 <meta content="#07080e" name="theme-color"/>
 <link href="/assets/emblem.png" rel="icon" type="image/png"/>
-<link href="/styles.css?v=port5" rel="stylesheet"/>
-<link href="/arena-update.css?v=port5" rel="stylesheet"/>
+<link href="/styles.css?v=port6" rel="stylesheet"/>
+<link href="/arena-update.css?v=port6" rel="stylesheet"/>
 </head>
 <body data-page="dev">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -33,13 +33,20 @@
 <nav aria-label="Mobile navigation" class="mobile-nav"><a aria-current="page" class="nav-link" href="/dev/">Dev notes</a><a class="nav-link" href="/leaderboard/">Leaderboard</a><a class="nav-link og-rumble" href="https://rumble.com/user/opengrip" rel="noopener noreferrer" target="_blank">Rumble <span aria-hidden="true">↗</span></a></nav>
 </header>
 <main id="main-content"><section class="shell og-standalone"><div class="og-page-head"><span class="eyebrow">Engineering journal  /  PC port in development</span>
-<h1>Inside Vice Grip</h1><p><strong><span data-port-value="rest">0.0%</span> of the tracked translation code remains.</strong> Our goal is a 100% native Windows PC port with the performance, stability and polish of a complete PC release.</p></div><section aria-label="Native PC port progress" class="port-status" data-port-panel="" id="native-progress">
+<h1>Inside Vice Grip</h1><p><strong><span data-port-value="rest">0.0%</span> of the tracked translation code remains.</strong> Our goal is a 100% native Windows PC port with the performance, stability and polish of a complete PC release.</p></div><section aria-label="Current development focus" class="port-focus" data-focus-panel="" id="current-focus">
+<div class="port-focus-top">
+<div class="port-eyebrow"><i></i> Current focus · <span data-focus-badge="">Investigating</span></div>
+<div class="port-focus-time">Updated <time data-port-stamp="">Jan 01, 2027 · 18:14 UTC</time></div>
+</div>
+<h2 class="port-focus-task" data-focus-task="">Checking what draws gray wall patch and WI-FI sign</h2>
+<p class="port-focus-detail" data-focus-detail="">Shirt shadow test wrapped up, so now we are recording a build to see what draws the gray wall patch and WI-FI sign.</p>
+</section><section aria-label="Native PC port progress" class="port-status" data-port-panel="" id="native-progress">
 <div class="port-reading">
 <div class="port-eyebrow"><i></i> Native PC migration</div>
 <h2><span data-port-value="retired">100.0%</span><small>of tracked translation code retired</small></h2>
 <div class="port-line"><span aria-hidden="true" class="port-meter"><i style="width:100.00000%"></i></span></div>
 <p><strong><span data-port-value="remaining">0</span> lines remain</strong> from an baseline of <span data-port-value="baseline">83,624</span>.</p>
-<div class="port-caption">Updated <time data-port-stamp="">Jan 01, 2027 · 15:28 UTC</time></div>
+<div class="port-caption">Updated <time data-port-stamp="">Jan 01, 2027 · 18:14 UTC</time></div>
 </div>
 <div class="port-systems">
 <table><caption class="port-sr">Remaining compatibility code by subsystem</caption>
@@ -64,7 +71,7 @@
 </section><section aria-label="Vice Grip project library" id="dev-notes">
 <div aria-label="Engineering archive views" class="archive-tabs" role="tablist">
 <button aria-selected="true" class="stage-tab active" data-hub-tab="guide" role="tab" type="button">Dev notes</button>
-<button aria-selected="false" class="stage-tab" data-hub-tab="notes" id="hub-tab-notes-btn" role="tab" type="button">Build log (112)</button>
+<button aria-selected="false" class="stage-tab" data-hub-tab="notes" id="hub-tab-notes-btn" role="tab" type="button">Build log (120)</button>
 <button aria-selected="false" class="stage-tab" data-hub-tab="eras" role="tab" type="button">Timeline</button>
 <button aria-selected="false" class="stage-tab" data-hub-tab="arch" role="tab" type="button">Architecture</button>
 <button aria-selected="false" class="stage-tab" data-hub-tab="reference" role="tab" type="button">Field guide</button>
@@ -89,10 +96,10 @@
 </div><section aria-label="Measurements" class="port-evidence">
 <article class="port-run" data-port-run="">
 <div class="port-eyebrow">Recorded run · F3 counters</div>
-<h4><span data-port-value="avg">44.9</span> FPS <small>average</small></h4>
-<p><span data-port-value="med">46.1</span> median · <span data-port-value="low">22.0</span> 1% low · <span data-port-value="peak">49.4</span> peak</p>
-<p><span data-port-value="frames">1,224</span> frames recorded · <span data-port-value="seconds">66</span> seconds elapsed</p>
-<time data-run-stamp="">Jan 01, 2027 · 14:58 UTC</time>
+<h4><span data-port-value="avg">44.2</span> FPS <small>average</small></h4>
+<p><span data-port-value="med">45.0</span> median · <span data-port-value="low">25.6</span> 1% low · <span data-port-value="peak">51.3</span> peak</p>
+<p><span data-port-value="frames">4,262</span> frames recorded · <span data-port-value="seconds">139</span> seconds elapsed</p>
+<time data-run-stamp="">Jan 01, 2027 · 18:12 UTC</time>
 </article>
 <article>
 <div class="port-eyebrow">Nov 30 · CPU frame preparation</div>
@@ -463,7 +470,23 @@
 <h4>Tiled D3D12 textures now stream level by level on PC</h4><p>Large world textures no longer have to arrive all at once or pass through a custom software detiler. The engine now uses native tiled D3D12 textures that load detail levels on demand and write texture barriers in native D3D12 terms.</p><details>
 <summary>Technical breakdown</summary><p>Native tiled resources map directly to real PC buffer and texture addresses using standard PC formats. Texture barriers translate straight to D3D12 transitions, and constant buffers loaded from files no longer reserve unnecessary view slots.</p></details></article><article id="entry-native-rt-builds"><time>2026-12-28</time>
 <h4>Ray tracing builds straight from PC lists without queue turns</h4><p>Building the ray-tracing scene used to make GPU queues wait their turn and translate addresses through a middle layer. All queues can now build ray shapes and write shared memory concurrently using real graphics card addresses.</p><details>
-<summary>Technical breakdown</summary><p>Ray acceleration structures now build directly from plain PC lists with real GPU virtual addresses, carrying bone tables alongside packed lists and flipping the second copy of two-sided ray parts. Single-run diagnostic checks were removed while keeping the verified glass rule.</p></details></article></section></section></noscript></section></main>
+<summary>Technical breakdown</summary><p>Ray acceleration structures now build directly from plain PC lists with real GPU virtual addresses, carrying bone tables alongside packed lists and flipping the second copy of two-sided ray parts. Single-run diagnostic checks were removed while keeping the verified glass rule.</p></details></article></section><section><h3>Dec 29 – Jan 1 · Ultra visuals, memory discipline and shadow polish</h3><p>Texture uploads moved onto the copy queue, full Ultra settings and 1:1 borderless presentation came online, VRAM residency priorities protected tighter GPUs, and local-light hair shadows plus updated DLSS upscaling cleaned up close-ups.</p><article id="entry-copy-engine-uploads"><time>2026-12-29</time>
+<h4>Uploading textures in parallel and warming shaders on the loading screen</h4><p>Texture uploads no longer have to wait for graphics draws to pause, and startup pipeline preparation now begins while the loading screen is still visible.</p><details>
+<summary>Technical breakdown</summary><p>Texture data copies now run on the GPU’s dedicated copy queue alongside active rendering, transient frame buffers and textures share pooled video memory across frames, and early scene pipelines warm during loading to reduce first-frame hitches.</p></details></article><article id="entry-clean-story-scene-details"><time>2026-12-29</time>
+<h4>Cleaner glass reflections, story vehicle presets and menu scaling</h4><p>Tightening glass ray rules kept distant reflections clear, story-placed vehicles now start clean instead of rolling random heavy grime, and full-screen menus scale to fit cleanly.</p><details>
+<summary>Technical breakdown</summary><p>Restricting light stops to single-sided glass surfaces cleared haze in reflections, cutscene vehicles bypass the random traffic wear roll so key scenes match reference lighting, and menu layout callers now share consistent viewport dimensions.</p></details></article><article id="entry-calm-sun-shadows-ocean"><time>2026-12-30</time>
+<h4>Steadier facial lighting and restored distant ocean waves</h4><p>Quick camera movement could briefly unsettle sun shadows across faces, while distant ocean tiles were reading the wrong detail level and flattening out. Both passes now stay steady across motion and distance.</p><details>
+<summary>Technical breakdown</summary><p>Aligning temporal shadow handoffs with fresh ray results stopped facial light shimmer during camera turns. Correcting distant mip-level lookups brought back wave structure on the far horizon, and a separate skin lookup fix cleared dark collar patches.</p></details></article><article id="entry-ultra-visuals-pass"><time>2026-12-31</time>
+<h4>Expanding draw distance, volumetric fog and hair detail to full Ultra</h4><p>With the core native PC path stable, we stepped up object and foliage draw distance, volumetric fog sampling, particle density, lens flares and hair simulation detail to full Ultra quality.</p><details>
+<summary>Technical breakdown</summary><p>Bringing these passes up to full Ultra fidelity improved distant scenery density, atmospheric depth and character hair continuity across camera cuts, while verification runs remained clean under D3D12 validation.</p></details></article><article id="entry-borderless-sharpness"><time>2026-12-31</time>
+<h4>Borderless 1:1 presentation removes subtle window-scaling blur</h4><p>Running inside a framed window slightly smaller than the monitor forced Windows to resample every pixel down by a few percent, softening hair and fine edges. Opening borderless at exact 1:1 pixel scale restored full sharpness for free.</p><details>
+<summary>Technical breakdown</summary><p>Matching the swap chain directly to native display pixels eliminates compositor bilinear downscaling and removes window chrome overhead without changing internal render resolution.</p></details></article><article id="entry-dlss-transformer-model"><time>2027-01-01</time>
+<h4>Sharper hair and beards with updated DLSS upscaling</h4><p>Fine hair tips and facial hair could break into faint dots during close-ups. Switching our default Super Resolution path to NVIDIA’s latest transformer model calmed those edges down while keeping frame pacing steady.</p><details>
+<summary>Technical breakdown</summary><p>Moving the default upscaling preset to the newer transformer model improved temporal stability on thin geometry and foliage silhouettes for a small GPU cost. Verification runs completed cleanly with the D3D12 debug layer enabled and zero validation errors.</p></details></article><article id="entry-local-light-hair-shadows"><time>2027-01-01</time>
+<h4>Hair and eyelashes now cast clean shadows under local ray-traced lights</h4><p>Under indoor lamps, hair strands, eyebrows and eyelashes were either missing from local ray-traced shadows or leaving tiny bright pinholes. Bringing hair geometry into the local light pass and sealing the gaps grounded close-up portraits.</p><details>
+<summary>Technical breakdown</summary><p>We extended the local-light shadow path so hair strands contribute consistently alongside skin and clothing, then closed residual pinhole artifacts at thin eyelash edges. Follow-up passes continue tuning shadow softness and temporal noise on bright fabric.</p></details></article><article id="entry-vram-residency-priority"><time>2027-01-01</time>
+<h4>Helping Windows keep critical GPU work on the graphics card</h4><p>On 8 GB graphics cards, brief VRAM spikes could push active lighting targets out into system memory and drag frame rate down even after memory freed up. Assigning explicit residency priorities keeps active render work on the card.</p><details>
+<summary>Technical breakdown</summary><p>Active compute targets, render targets, depth buffers and hot GPU buffers now request high D3D12 residency priority, while lower-priority streaming texture pools request lower priority. Under memory pressure Windows trims streaming textures before touching every-frame lighting buffers.</p></details></article></section></section></noscript></section></main>
 <footer class="site-footer">
 <div class="shell footer-row">
 <div class="footer-brand">
@@ -474,6 +497,6 @@
 <div class="footer-meta tabular" id="footer-sync-ts">Preview · Snapshot</div>
 </div>
 </footer>
-<script defer="" src="/app.js?v=port5"></script>
+<script defer="" src="/app.js?v=port6"></script>
 </body>
 </html>

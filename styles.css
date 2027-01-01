@@ -3771,7 +3771,13 @@ body[data-page=home] #vice-grip .og-overview {padding-block-end:clamp(24px,3vw,4
 [data-page=dev] .og-page-head h1{margin:10px 0 13px}
 [data-page=dev] .og-page-head p{max-width:78ch;color:#c9c9d6}
 [data-page=dev] .og-page-head p strong{font-weight:650;color:#f6f6ff}
-.port-status,.port-home,.port-evidence{font-variant-numeric:tabular-nums}
+.port-status,.port-home,.port-evidence,.port-focus{font-variant-numeric:tabular-nums}
+.port-focus{margin:0 0 18px;padding:clamp(18px,2.2vw,26px) clamp(20px,2.8vw,34px);border-radius:18px;background:linear-gradient(125deg,#131b2b,#121324 58%,#19132c);border:1px solid #80ecd544;box-shadow:0 10px 36px #0002}
+.port-focus-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.port-focus .port-eyebrow{color:#9ff7e6}
+.port-focus-time{font:650 11px/1.4 var(--font-mono);letter-spacing:.04em;text-transform:uppercase;color:#b8bdd4}
+.port-focus-task{margin:10px 0 6px;font:700 clamp(20px,2.1vw,28px)/1.22 var(--font-display);letter-spacing:-.03em;color:#ffffff}
+.port-focus-detail{margin:0;max-width:78ch;font:450 15px/1.55 var(--font-sans);color:#cfd2e4}
 .port-status{--stroke:#cbbfff26;margin:0 0 clamp(34px,4vw,56px);display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1fr);color:#f8f8fe;background:#10111d;
 border:1px solid #ab99e04a;border-radius:22px;overflow:hidden;scroll-margin-top:145px;box-shadow:0 14px 54px #0002}
 .port-reading{padding:clamp(24px,3.2vw,50px);display:flex;flex-direction:column;justify-content:center;
